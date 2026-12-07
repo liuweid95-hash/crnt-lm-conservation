@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Adversarial dual-prime rank-collision regression SBML model:
+    p = 1000000007, q = 1000000009
+    S = [[p + q, p + 2*q],
+         [p + 2*q, p + 4*q]]
+      = [[2000000016, 3000000025],
+         [3000000025, 5000000043]]
+  Over Q: det_Q(S) = p*q != 0 => rank_Q(S) = 2, d = 0, K = 0 => F_E identically 0.
+  Over F_p and F_q: rank(S mod p) = rank(S mod q) = 1 (both drop rank simultaneously!).
+  Used to assert that lm_ccf_cli.py FAILS CLOSED in default modular mode and returns
+  the certified exact-Q answer under exact-Q mode.
+-->
+<sbml xmlns="http://www.sbml.org/sbml/level2/version4" level="2" version="4">
+  <model id="dual_prime_collision" name="Dual-Prime Rank Collision Regression Model">
+    <listOfCompartments>
+      <compartment id="cell" size="1"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="X1" compartment="cell" initialConcentration="1"/>
+      <species id="X2" compartment="cell" initialConcentration="1"/>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction id="r1" reversible="false">
+        <listOfProducts>
+          <speciesReference species="X1" stoichiometry="2000000016"/>
+          <speciesReference species="X2" stoichiometry="3000000025"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="X1"/>
+          <modifierSpeciesReference species="X2"/>
+        </listOfModifiers>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply><times/><ci>X1</ci><ci>X2</ci></apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction id="r2" reversible="false">
+        <listOfProducts>
+          <speciesReference species="X1" stoichiometry="3000000025"/>
+          <speciesReference species="X2" stoichiometry="5000000043"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="X1"/>
+          <modifierSpeciesReference species="X2"/>
+        </listOfModifiers>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply><times/><ci>X1</ci><ci>X2</ci></apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, reproducibility bundle, or paper, please cite it as below."
+type: software
+title: "Column-LM Lifting for Conserved Chemical Reaction Networks: Buffering Lattices, Structural Sensitivity, and Flux Adaptation"
+authors:
+  - family-names: "Liu"
+    given-names: "Weida"
+    email: "liuweid95@gmail.com"
+    affiliation: "Independent Researcher"
+version: "2.1.0"
+date-released: "2026-12-07"
+license: "MIT"
+repository-code: "https://github.com/liuweid95-hash/crnt-lm-conservation"
+keywords:
+  - chemical reaction networks
+  - layered mixed matrices
+  - combinatorial canonical form
+  - linear conservation laws
+  - buffering structures
+  - robust perfect adaptation
+  - structural sensitivity
+  - matroid intersection
+abstract: >-
+  Deterministic universal column-LM lifting and Combinatorial Canonical Form (CCF)
+  software, standalone SBML CLI analyzer (with exact-Q mode and fail-closed dual-prime
+  guard), 2,359-network adversarial stress suite, 12-pathway BioModels signaling atlas,
+  exact-Q LP/Farkas positive-flux verifier, and exact rational specialization witness
+  scripts accompanying the manuscript "Column-LM Lifting for Conserved Chemical Reaction
+  Networks: Buffering Lattices, Structural Sensitivity, and Flux Adaptation."

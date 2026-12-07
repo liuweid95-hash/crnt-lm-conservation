@@ -1,0 +1,1333 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ==================== Geometry & Typography ====================
+\usepackage[margin=0.95in]{geometry}
+\linespread{1.08}
+
+% ==================== Mathematics & Theorems ====================
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Ensure \texttt always uses upright monospace and small bold math uses scalable cached cmbx8
+\let\oldtexttt\texttt
+\renewcommand{\texttt}[1]{\textup{\oldtexttt{#1}}}
+\DeclareFontFamily{OT1}{cmr}{}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<-8>cmbx8<8>cmbx8<9>cmbx9<10->cmbx10}{}
+\DeclareFontFamily{U}{msb}{}
+\DeclareFontShape{U}{msb}{m}{n}{<->msbm10}{}
+\sloppy
+
+% ==================== Color Palette ====================
+\definecolor{cBlue}{HTML}{1F618D}
+\definecolor{cLightBlue}{HTML}{EBF5FB}
+\definecolor{cRed}{HTML}{A93226}
+\definecolor{cLightRed}{HTML}{FDEDEC}
+\definecolor{cGreen}{HTML}{1E8449}
+\definecolor{cLightGreen}{HTML}{EAFAF1}
+\definecolor{cOrange}{HTML}{B9770E}
+\definecolor{cLightOrange}{HTML}{FEF9E7}
+\definecolor{cGray}{HTML}{566573}
+\definecolor{cLightGray}{HTML}{F4F6F7}
+
+% ==================== Theorem Environments ====================
+% Main theorems numbered globally 1--7; auxiliary environments numbered by section.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% ==================== Macros ====================
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calOC}{\mathcal{OC}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\Luniv}{\mathbf{L}_{\mathrm{univ}}}
+\newcommand{\Lhat}{\mathbf{L}_{\mathrm{hat}}}
+\newcommand{\Lbar}{\bar{\mathbf{L}}}
+\newcommand{\Qhat}{Q_{\mathrm{hat}}}
+\newcommand{\Chat}{C_{\mathrm{hat}}}
+\newcommand{\Vhat}{V_{\mathrm{hat}}}
+\newcommand{\Jaug}{J_{\mathrm{aug}}}
+\newcommand{\Amat}{\mathbf{A}}
+\newcommand{\Fmat}{\mathbf{F}}
+\newcommand{\Mrow}{M_{\mathrm{row}}}
+\newcommand{\Pact}{\mathcal{P}_{\mathrm{act}}}
+\newcommand{\Ppass}{\mathcal{P}_{\mathrm{pass}}}
+\newcommand{\Pall}{\mathcal{P}_{\mathrm{all}}}
+\newcommand{\PD}{\mathcal{P}_{D}}
+\newcommand{\Bmatch}{M_{\mathrm{match}}}
+\newcommand{\DR}{D^{\mathrm{R}}}
+\newcommand{\CL}{C^{\mathrm{L}}}
+\newcommand{\preLM}{\preceq_{\mathrm{LM}}}
+\newcommand{\precLM}{\prec_{\mathrm{LM}}}
+\newcommand{\npreLM}{\not\preceq_{\mathrm{LM}}}
+\newcommand{\gcons}{\gamma_{\mathrm{cons}}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\bdiag}{\operatorname{block\_diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Downsets}{\operatorname{Downsets}}
+\newcommand{\inop}{\operatorname{in}}
+\newcommand{\spann}{\operatorname{span}}
+
+\numberwithin{equation}{section}
+
+% Numbered Algorithm counter compatible with offline LaTeX toolchains (supports \ref / hyperref)
+\newcounter{alg}
+\renewcommand{\thealg}{\arabic{alg}}
+
+% ==================== Title & Metadata ====================
+% Running title: Column-LM Lifting for Conserved CRNs
+\title{\textbf{Column-LM Lifting for Conserved Chemical Reaction Networks:\\
+Buffering Lattices, Structural Sensitivity, and Flux Adaptation}}
+
+\author{Weida Liu\thanks{Independent Researcher. Correspondence: \href{mailto:liuweid95@gmail.com}{\texttt{liuweid95@gmail.com}}; running title: ``Column-LM Lifting for Conserved CRNs.'' Source code, CLI tool, curated SBML inputs, and SHA-256 verification manifests are archived at \url{https://github.com/liuweid95-hash/crnt-lm-conservation}.}}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Structural sensitivity analysis and the law of localization govern how steady-state concentrations and fluxes of a chemical reaction network (CRN) respond to parameter and pool perturbations independently of kinetic details. Recently, Kuhrs, Telek, and Vassena~\cite{kuhrs2026layered} linked buffering structures to Murota's Combinatorial Canonical Form (CCF) of layered mixed (LM) matrices under the standing restriction of full stoichiometric row rank (zero linear conservation laws, $d=0$), identifying the extension of LM-matrix tools to conserved networks as an important direction for future work~\cite[Section~5]{kuhrs2026layered}. In biochemical signaling pathways, however, moiety conservation laws ($d>0$) are ubiquitous and obstruct direct LM-matrix formulations because the augmented Jacobian couples generic linear forms with constant conservation rows.
+
+We extend the LM-matrix and CCF machinery to CRNs with arbitrary linear conservation laws ($d = m - \rank S \ge 0$) by constructing a single $(n+m)\times(n+m)$ column-LM lifting $\Luniv(N)$ that replaces the conservation rows $D$ by a basis $V$ of $\im S = \ker D$ paired with $m$ auxiliary species-scaling indeterminates $\lambda_1,\dots,\lambda_m$. We establish seven interlocking theorems: (1) exact determinant, four-block inverse, and submodular surplus identities aligning Murota's surplus identically with the conserved buffering index $\lambda(M',E')$ on output-complete subnetworks; (2) an active/passive row dichotomy proving that the conserved buffering lattice $\calB(N)$ is canonically isomorphic to the downset lattice of the active CCF poset $(\Pact,\preLM)$—together with a counterexample (classic open Michaelis--Menten) showing that the $d=0$ reaction-set bijection fails for $d>0$; (3) a Laurent-polynomial UFD bijection between positive-degree active CCF blocks and irreducible factors of $\det\Jaug(r)$; (4) all-or-none species-to-reaction sensitivity; (5) conservation--buffer duality characterizing local structural species absolute concentration robustness (s-ACR) and single-conservation-law filtrations; (6) exact symbolic flux-to-reaction sensitivity and structural flux ACR via a polynomial cofactor-pole lemma on irreducible LM blocks; and (7) a deterministic polynomial-time regularity criterion yielding an output-complete negative-surplus certificate $\lambda(M'_{\mathrm{wit}},E'_{\mathrm{wit}})\le -\nu<0$ whenever the network is structurally singular.
+
+We corroborate the structural invariants, sensitivity supports, and singularity certificates predicted by Theorems~1--7 across a $2{,}359$-network adversarial stress suite ($0$ invariant failures), a $12$-pathway curated BioModels signaling atlas with exact-$\Q$ LP/Farkas positive-flux feasibility certificates, a dual-prime ($\F_{p_1}\times\F_{p_2}$) and basis-aligned four-matrix comparison against a Python/LAPACK reimplementation of the \texttt{RPAFinder} core routine~\cite{hirono2025rethinking}, and strict SBML ODE verification on canonical Wnt/$\beta$-catenin (frozen input) and PI3K/AKT/mTORC2 pathways using SPD flux-preconditioned Newton polishing (every steady-state test passes the pre-specified dimensionless residual threshold $\eta_{\mathrm{flux}} < 10^{-12}$, with observed $\eta_{\mathrm{flux}} \le 8.15\times 10^{-17}$ across ARM64 and x86\_64). On a well-conditioned generic reactivity specialization ($\mathrm{cond}(\Amat) = 306.7$) of the sink-pruned $90$-species EGFR--MAPK network (\texttt{BIOMD0000000019*}), $14$ flux-to-reaction entries fall into $[3.89\times 10^{-11}, 7.97\times 10^{-10}]$, causing floating-point thresholding at $\mathrm{tol}=10^{-9}$ to emit $14$ false zeros that we certify deterministically nonzero at the exact rational specialization ($\Q \to \F_{10^9+9}$) and that the threshold-free combinatorial CCF recovers directly.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Chemical reaction networks, layered mixed matrices, combinatorial canonical form, linear conservation laws, buffering structures, robust perfect adaptation, structural sensitivity, matroid intersection.
+
+\noindent\textbf{MSC 2020:} 92C42, 34C14, 05B35, 15A21, 37N25.
+
+\tableofcontents
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Understanding how biochemical networks localize the steady-state effects of internal parameter perturbations and external pool fluctuations is a central problem in mathematical biology and dynamical systems~\cite{mochizuki2015sensitivity,fiedler2015sensitivity,okada2016law,okada2017sensitivity,brehm2018sensitivity,feinberg2019foundations}. In the structural sensitivity framework pioneered by Mochizuki, Fiedler, and Okada~\cite{mochizuki2015sensitivity,okada2016law,okada2017sensitivity}, reaction rates $r_\rho(x,k)$ are treated as arbitrary smooth functions respecting only a fixed species--reaction dependency pattern $\calI \subseteq E \times M$. Remarkably, even without knowing kinetic parameters or functional forms (mass-action, Michaelis--Menten, Hill, etc.), purely topological subnetworks known as \emph{buffering structures} force steady-state sensitivities of complementary species and fluxes to vanish identically—a phenomenon termed the \emph{law of localization}~\cite{okada2016law}. Subsequent extensions incorporated linear conservation laws (moiety conservation) into the buffering index~\cite{hirono2021structural}, characterized structural robust perfect adaptation (RPA) of species concentrations and reaction fluxes via labeled and strong buffering structures~\cite{hirono2025rethinking,hong2025topological}, and linked buffering hierarchies to regulatory modules and structural bifurcations~\cite{okada2018structural,yamauchi2024finding,vassena2024unstable}.
+
+A major algebraic breakthrough was recently achieved by Kuhrs, Telek, and Vassena~\cite{kuhrs2026layered}, who connected buffering structures to Kazuo Murota's theory of \emph{layered mixed matrices} (LM-matrices) and their \emph{Combinatorial Canonical Form} (CCF)~\cite{murota2010matrices,murota1989computing}. For networks without conservation laws ($\rank S = m$, i.e., $d = 0$), they proved that the lattice of buffering structures is isomorphic to the order-ideal lattice of the CCF block poset of $[R \mid C]$, characterized the irreducible factorization of the symbolic Jacobian determinant $\det(SR)$, and established a cross-block reachability theorem showing that for any nonsingular LM-matrix \emph{in CCF}, the inverse block $\Lbar^{-1}[M_a,M_b]$ is fully dense if and only if $M_a \preceq M_b$~\cite[Theorem~2.13]{kuhrs2026layered}. Crucially, however,~\cite{kuhrs2026layered} explicitly excludes linear conservation laws ($d > 0$, see~\cite[Eq.~(24) and Remark~3.4]{kuhrs2026layered}), observing in~\cite[Section~5]{kuhrs2026layered}:
+\begin{quote}
+\emph{``Since sensitivity results are already available in this more general setting, an important direction for future work is to understand how the tools of LM-matrix theory can be extended to reaction networks with conserved quantities.''}
+\end{quote}
+Indeed, topological sensitivity and RPA criteria for conserved CRNs were already established via labeled and strong buffering structures by Hirono et al.~\cite{hirono2021structural,hirono2025rethinking} and Hong et al.~\cite{hong2025topological}; the open methodological challenge highlighted by~\cite{kuhrs2026layered} is extending the algebraic LM-matrix and CCF machinery itself to $d > 0$.
+
+\subsection{Why Linear Conservation Laws Obstruct Direct LM-Matrix Formulations}
+\label{sec:obstruction}
+
+In real cellular signaling pathways—such as Wnt/$\beta$-catenin~\cite{lee2003roles}, PI3K/AKT/mTORC2~\cite{dallepezze2012dynamic}, PD-1/TCR immune checkpoint signaling~\cite{arulraj2018mathematical}, and EGF/NGF--MAPK cascades~\cite{schoeberl2002computational,sasagawa2005prediction}—total enzyme, receptor, and scaffold pools are conserved on signaling timescales, yielding $d = m - \rank S \in [4, 18]$ linear conservation laws $Dx(t) = \ell$. Attempting to apply LM-matrix theory directly to such networks runs into three structural obstructions:
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Failure of LM structure in the conserved sensitivity matrix.} The standard conserved sensitivity matrix $\Amat(r) = \begin{pmatrix} R & C \\ D & 0 \end{pmatrix}$ and augmented Jacobian $\Jaug(r) = \begin{pmatrix} \hat{S}R \\ D \end{pmatrix}$ are \emph{not} LM-matrices: $\Amat(r)$ mixes sparse generic entries ($R$) and constant entries ($C$ and $D$) across \emph{both} row layers and column layers simultaneously, while $\Jaug(r)$ combines linear forms $\hat{S}R$ with constant rows $D$.
+  \item \textbf{Failure of the $d=0$ reaction-set bijection.} In the $d=0$ setting, every buffering structure $(M',E') \in \calB(N)$ is uniquely determined by its reaction subset $E'$~\cite[Theorem~3.12]{kuhrs2026layered}. For $d>0$, pure-conservation blocks with $E_a = \emptyset$ and $d_a > 0$ break this bijection: as we demonstrate in Example~\ref{ex:open-mm} on classic open Michaelis--Menten ($m=4, n=5, d=1$), four distinct pairs of buffering structures share identical reaction sets $E'$.
+  \item \textbf{Subtlety of CCF inverse density and multi-block flux cancellations.} As emphasized in~\cite[Remark~2.14]{kuhrs2026layered}, the cross-block inverse density theorem applies strictly to matrices \emph{in CCF} (satisfying all five axioms \textup{(CCF1)}--\textup{(CCF5)}), not to arbitrary LM-equivalent representatives. Furthermore, flux sensitivity $\Fmat(r) = C\Amat(r)^{-1}[\calK,\cdot]$ involves linear combinations of multiple cycle columns across incomparable CCF blocks, requiring a dedicated polynomial pole analysis to rule out accidental rational-function cancellation.
+\end{enumerate}
+
+\subsection{Main Contributions and Positioning Relative to Prior Art}
+\label{sec:contributions}
+
+We address all three obstructions in full generality for arbitrary $d \ge 0$ via a single CRN-specialized $(n+m)\times(n+m)$ \emph{universal column-LM lifting}:
+\begin{equation}
+  \Luniv(N) :=
+  \left(\begin{array}{c|cc}
+    R & C & 0 \\
+    \Lambda_M & 0 & -V
+  \end{array}\right)
+  \in \K[r,\lambda]^{(n+m)\times(n+m)},
+  \label{eq:intro-lifting}
+\end{equation}
+where $V \in \K^{m\times s}$ is a basis of $\im S = \ker D$, $C \in \K^{n\times K}$ is a basis of $\ker S$, and $\Lambda_M = \diag(\lambda_1,\dots,\lambda_m)$ introduces $m$ auxiliary species-scaling indeterminates. Rather than invoking generic $2N\times 2N$ mixed-matrix reductions~\cite[Chapter~4]{murota2010matrices}, exploiting the orthogonality $\ker D = \im V$ compresses the conserved system into an exact column-LM matrix whose submodular surplus function aligns \emph{identically} with the conserved buffering index $\lambda(M',E')$ on all output-complete subnetworks.
+
+Our main contributions are summarized below and positioned against prior art in Table~\ref{tab:prior-art}:
+
+\begin{itemize}
+  \item \textbf{Universal Lifting \& Laurent Dehomogenization (Theorem~\ref{thm:lifting}, Lemma~\ref{lem:laurent}):} $\det\Luniv(N)$ equals $\delta (\prod_{j=1}^m \lambda_j)\det\Jaug(r\lambda^{-1})$ in the Laurent UFD $R_\Lambda = \K[\lambda^{\pm 1}][r]$; the inverse $\Luniv^{-1}$ recovers all four sensitivity blocks of $\Amat(r)^{-1}$ (both reaction-rate and conservation-pool perturbations); and Murota's surplus obeys the exact identity $\varphi_{\Luniv}(E\setminus E', M\setminus M') = \lambda(M',E') + |M'\cap \inop(E\setminus E')|$.
+  \item \textbf{Active/Passive Dichotomy \& Buffering Lattice Isomorphism (Theorem~\ref{thm:lattice}, Example~\ref{ex:open-mm}):} Every species-scaling row $m_j$ is either \emph{active} (merged into the SCC of its matched row $r_j$) or \emph{passive} (a $1\times 1$ constant SCC of out-degree $1$). Removing passive blocks yields a canonical basis-invariant poset $(\Pact,\preLM)$ whose downset lattice is isomorphic to $\calB(N)$ for all $d\ge 0$.
+  \item \textbf{Symbolic Augmented Jacobian Factorization (Theorem~\ref{thm:factorization}):} The irreducible factors of $\det\Jaug(r)$ in $\K[r]$ are in canonical bijection with active CCF blocks of positive $r$-degree $\deg_a = |M_a|-d_a = |E_a|-k_a \ge 1$.
+  \item \textbf{Complete Symbolic Sensitivity, Conservation--Buffer Duality, and Flux ACR (Lemmas~\ref{lem:ccf-verify}, \ref{lem:cofactor-pole}, \ref{lem:incoming-q}; Theorems~\ref{thm:species-rxn}, \ref{thm:species-acr}, \ref{thm:flux}; Proposition~\ref{prop:ode-bridge}):} After explicitly proving all five CCF axioms (\textup{CCF1}--\textup{CCF5}) for the normalized and block-triangularly transformed matrices (Lemma~\ref{lem:ccf-verify}), we establish all-or-none species-to-reaction sensitivity (Theorem~\ref{thm:species-rxn}), conservation--buffer duality for local structural species ACR (Theorem~\ref{thm:species-acr}) and single-conservation-law filtrations (Corollary~\ref{cor:single-law}), and exact symbolic flux-to-reaction sensitivity and structural flux ACR (Theorem~\ref{thm:flux}) via an irreducible LM-block polynomial cofactor-pole lemma (Lemma~\ref{lem:cofactor-pole}). Proposition~\ref{prop:ode-bridge} bridges the symbolic theory to concrete $C^1$ ODE dynamics with a strict three-layer separation distinguishing unconditional structural zeros, generic Zariski-open nonzeros, and concrete kinetic specializations.
+  \item \textbf{Singularity Certificates \& Empirical Corroboration (Theorem~\ref{thm:regularity}, Section~\ref{sec:experiments}):} When $N$ is structurally singular with rank deficit $\nu>0$, Edmonds--Murota matroid intersection deterministically yields an output-complete subnetwork $(M'_{\mathrm{wit}},E'_{\mathrm{wit}})\in\calOC$ with $\lambda(M'_{\mathrm{wit}},E'_{\mathrm{wit}}) \le -\nu < 0$. We corroborate the computational predictions and certificate implementations implied by Theorems~\ref{thm:lifting}--\ref{thm:regularity} across $2{,}359$ adversarial CRNs ($0$ failures), $12$ curated BioModels signaling networks with exact-$\Q$ LP/Farkas positive-flux feasibility certificates, a dual-prime ($\F_{p_1}\times\F_{p_2}$) and basis-aligned four-matrix comparison against a Python/LAPACK reimplementation of the \texttt{RPAFinder} core routine~\cite{hirono2025rethinking}, and strict SBML ODE verification on Wnt/$\beta$-catenin and PI3K/AKT/mTORC2 pathways (plus a Layer-3 finite-horizon diagnostic on PD-1/TCR)—demonstrating $14$ threshold-dependent false zeros in a generic reactivity specialization of \texttt{BIOMD0000000019*} with deterministic exact-$\Q$ nonzero witnesses.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Positioning of this work relative to Kuhrs--Telek--Vassena~\cite{kuhrs2026layered} and topological RPA frameworks~\cite{hirono2021structural,hirono2025rethinking,hong2025topological}.}
+\label{tab:prior-art}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.85cm} >{\raggedright\arraybackslash}p{4.15cm} >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+\textbf{Capability / Result} & \textbf{Kuhrs--Telek--Vassena~\cite{kuhrs2026layered}} & \textbf{Hirono--Gupta--Khammash~\cite{hirono2025rethinking} (\texttt{RPAFinder}) \& Hong et al.~\cite{hong2025topological}} & \textbf{This Work ($\Luniv(N)$)} \\
+\midrule
+Linear conservation laws ($d > 0$) & Excluded ($d=0$ assumed; Sec.~5 future direction) & Included via labeled buffering structures~\cite{hirono2025rethinking} and strong buffering structures~\cite{hong2025topological} & Exact $(n+m)\times(n+m)$ column-LM lifting exploiting $\ker D = \im S$ (Theorem~\ref{thm:lifting}) \\
+\addlinespace[3pt]
+Buffering lattice $\calB(N)$ \& Birkhoff poset & Deterministic poly-time CCF for $d=0$; $E'\leftrightarrow\calB(N)$ bijection (Thm.~3.12) & \texttt{RPAFinder} (App.~A4) enumerates labeled buffering structures via randomized $R$, numerical $\Amat^{-1}$, and $C$-projection & Deterministic poly-time canonical poset isomorphism $(\Pact,\preLM)\cong\mathcal{J}(\calB(N))$ for all $d\ge 0$ (Theorem~\ref{thm:lattice}); counterexample for $d>0$ (Example~\ref{ex:open-mm}) \\
+\addlinespace[3pt]
+Irreducible factorization of $\det\Jaug(r)$ & Proved for $\det(SR)$ ($d=0$) & Not addressed & Exact Laurent UFD bijection between $\deg_a\ge 1$ CCF blocks and irreducible factors (Lemma~\ref{lem:laurent}, Theorem~\ref{thm:factorization}) \\
+\addlinespace[3pt]
+Species \& flux sensitivity / local RPA (s-ACR) & Species-to-reaction influence graph for $d=0$ & Topological criteria for species and flux RPA under reaction and pool perturbations & Deterministic reachability and cycle-support characterizations from a single CCF with full proofs (Lemmas~\ref{lem:ccf-verify}, \ref{lem:cofactor-pole}, \ref{lem:incoming-q}; Theorems~\ref{thm:species-rxn}--\ref{thm:flux}) \\
+\addlinespace[3pt]
+Structural singularity diagnosis & Assumes regularity $\det(SR)\not\equiv 0$ & Numerical conditioning check on randomized $\Amat$ & Deterministic output-complete negative-surplus certificate $\lambda(M'_{\mathrm{wit}},E'_{\mathrm{wit}})\le -\nu<0$ (Theorem~\ref{thm:regularity}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Imported Foundations vs.\ New Results.}
+To make the mathematical boundary transparent: we import from Murota~\cite{murota2010matrices} the four classical LM-matrix results \textbf{(M1)}--\textbf{(M4)} and from Kuhrs--Telek--Vassena~\cite{kuhrs2026layered} the cross-block inverse density theorem \textbf{(M5)} (\cite[Theorem~2.13]{kuhrs2026layered}), while building on the conserved buffering index and topological RPA theory of~\cite{okada2016law,hirono2021structural,hirono2025rethinking,hong2025topological}. Our new mathematical contributions are: (i)~the $(n+m)\times(n+m)$ column-LM lifting $\Luniv(N)$ and its determinant, four-block inverse, and exact surplus identities (Theorem~\ref{thm:lifting}); (ii)~the Laurent UFD dehomogenization lemma (Lemma~\ref{lem:laurent}) and conserved augmented-Jacobian factorization (Theorem~\ref{thm:factorization}); (iii)~the active/passive row dichotomy, basis-invariant poset isomorphism $(\Pact,\preLM) \cong \mathcal{J}(\calB(N))$ for $d>0$ (Theorem~\ref{thm:lattice}), and the open Michaelis--Menten counterexample to the $d=0$ reaction-set bijection (Example~\ref{ex:open-mm}); (iv)~explicit verification of \textup{(CCF1)}--\textup{(CCF5)} and $M$-row/cycle invariance for $\Lhat$ and $\Lbar$ (Lemma~\ref{lem:ccf-verify}), together with the irreducible LM-block cofactor-pole lemma (Lemma~\ref{lem:cofactor-pole}), incoming-$Q$-edge lemma (Lemma~\ref{lem:incoming-q}), and full symbolic proofs of Theorems~\ref{thm:species-rxn}--\ref{thm:flux}; and (v)~the output-complete negative-surplus singularity certificate (Theorem~\ref{thm:regularity}).
+
+\paragraph{Organization.}
+Section~\ref{sec:prelim} establishes CRN notation, the conserved buffering index, and the external LM-matrix theorems from~\cite{murota2010matrices,kuhrs2026layered}. Section~\ref{sec:lifting} introduces $\Luniv(N)$ and proves Theorem~\ref{thm:lifting} and Lemma~\ref{lem:laurent}. Section~\ref{sec:lattice} proves the active/passive dichotomy, the buffering lattice isomorphism (Theorem~\ref{thm:lattice}), Example~\ref{ex:open-mm}, and Jacobian factorization (Theorem~\ref{thm:factorization}). Section~\ref{sec:sensitivity} establishes Lemma~\ref{lem:ccf-verify}, Theorems~\ref{thm:species-rxn}--\ref{thm:flux}, Lemmas~\ref{lem:cofactor-pole}--\ref{lem:incoming-q}, and the dynamical bridge (Proposition~\ref{prop:ode-bridge}). Section~\ref{sec:regularity} proves Theorem~\ref{thm:regularity} and details the deterministic algorithm. Section~\ref{sec:experiments} presents computational benchmarks, the BioModels signaling atlas, the \texttt{RPAFinder} baseline comparison, and Tier-3 SBML ODE verifications. Section~\ref{sec:discussion} discusses limitations and future directions.
+
+% ============================================================================
+\section{Preliminaries, Conserved Buffering Index, and LM-Matrix Foundations}
+\label{sec:prelim}
+% ============================================================================
+
+Let $N = (M, E)$ be a chemical reaction network with finite species set $M$ ($|M| = m$), reaction set $E$ ($|E| = n$), and stoichiometric matrix $S \in \Z^{m\times n}$ of rank $s := \rank S$. Let $\K$ be a field of characteristic $0$ (in applications, $\K = \Q$ or $\R$). Define:
+\begin{itemize}[leftmargin=1.5em]
+  \item the \emph{conservation-law dimension} $d := m - s \ge 0$ and \emph{cycle (flux-kernel) dimension} $K := n - s \ge 0$;
+  \item a \emph{conservation-law basis matrix} $D \in \K^{d\times m}$ whose rows form a basis of $\ker S^\top$ ($DS = 0$, $\rank D = d$);
+  \item a \emph{cycle basis matrix} $C \in \K^{n\times K}$ whose columns form a basis of $\ker S$ ($SC = 0$, $\rank C = K$);
+  \item an \emph{image basis matrix} $V \in \K^{m\times s}$ whose columns form a basis of $\im S = \ker D$ ($DV = 0$, $\rank V = s$);
+  \item a fixed right inverse $\DR \in \K^{m\times d}$ of $D$ satisfying $D\DR = I_d$; since $\im V = \ker D$ and $D\DR = I_d$, the $m\times m$ matrix $[V \;\; \DR]$ belongs to $\GL_m(\K)$ and induces the direct sum $\K^m = \im V \oplus \im \DR$;
+  \item a row-selection matrix $\hat{S} = P_{\mathrm{row}} S \in \K^{s\times n}$ consisting of $s$ linearly independent rows of $S$, where $P_{\mathrm{row}} \in \K^{s\times m}$ satisfies $\rank(P_{\mathrm{row}} V) = s$.
+\end{itemize}
+Let $\calI \subseteq E \times M$ denote the \emph{kinetic dependency sparsity pattern}, where $(\rho, j) \in \calI$ means species $X_j$ enters the rate law $r_\rho$ (either as a reactant or as a kinetic modifier/regulator). For any reaction subset $E_0 \subseteq E$, define its input species set
+\[
+  \inop(E_0) := \{j \in M : \exists\,\rho \in E_0,\; (\rho, j) \in \calI\}.
+\]
+Let $R \in \K[r]^{n\times m}$ be the \emph{generic reactivity matrix} whose entries $R_{\rho j} = r_{\rho j}$ for $(\rho, j) \in \calI$ are distinct algebraically independent indeterminates over $\K$, and $R_{\rho j} = 0$ for $(\rho, j) \notin \calI$. Define the \emph{symbolic augmented Jacobian} and the \emph{conserved sensitivity matrix}:
+\begin{equation}
+  \Jaug(r) := \begin{pmatrix} \hat{S} R \\ D \end{pmatrix} \in \K[r]^{m\times m},
+  \qquad
+  \Amat(r) := \begin{pmatrix} R & C \\ D & 0 \end{pmatrix} \in \K[r]^{(n+d)\times(n+d)}.
+  \label{eq:Jaug-A}
+\end{equation}
+We index the $n+d$ columns of $\Amat(r)$ by $M \sqcup \calK$ ($|\calK|=K$) and its $n+d$ rows by $E \sqcup \calD$ ($|\calD|=d$). A network $N$ is called \emph{structurally regular} (equivalently, generically reduced-nondegenerate on stoichiometric compatibility classes; cf.~\cite{mochizuki2015sensitivity,kuhrs2026layered}) if $\det\Jaug(r) \not\equiv 0$ in $\K[r]$; by Theorem~\ref{thm:lifting}(1), this is equivalent to $\det\Amat(r) \not\equiv 0$. For convenient reference throughout the paper, Table~\ref{tab:notation} summarizes the core notation introduced across Sections~\ref{sec:prelim}--\ref{sec:experiments}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of core notation used throughout the paper.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{12.1cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition / Role} \\
+\midrule
+$M, E$; $m, n$ & Finite sets of species ($|M|=m$) and reactions ($|E|=n$) of a CRN $N=(M,E)$. \\
+$S$, $s$, $d$, $K$ & Stoichiometric matrix $S\in\Z^{m\times n}$; rank $s=\rank S$; conservation dimension $d=m-s$; cycle dimension $K=n-s$. \\
+$D, C, V, \DR, \hat{S}$ & Bases $D\in\K^{d\times m}$ of $\ker S^\top$, $C\in\K^{n\times K}$ of $\ker S$, $V\in\K^{m\times s}$ of $\im S=\ker D$; right inverse $D\DR=I_d$; independent rows $\hat{S}=P_{\mathrm{row}}S\in\K^{s\times n}$. \\
+$\calI$, $\inop(E_0)$, $R$ & Kinetic dependency pattern $\calI\subseteq E\times M$; input species $\inop(E_0)$; generic reactivity matrix $R\in\K[r]^{n\times m}$ supported on $\calI$. \\
+$\Jaug(r)$, $\Amat(r)$, $\Fmat(r)$ & Augmented Jacobian $\binom{\hat{S}R}{D}$, conserved sensitivity matrix $\begin{psmallmatrix}R&C\\D&0\end{psmallmatrix}$, and symbolic flux sensitivity $\Fmat(r)=C\Amat(r)^{-1}[\calK,\cdot]$. \\
+$\calOC$, $\lambda(M',E')$, $\calB(N)$ & Output-complete subnetworks ($M'\cap\inop(E\setminus E')=\emptyset$); conserved buffering index~\eqref{eq:lambda-rank}; buffering lattice $\calB(N)=\{(M',E')\in\calOC:\lambda=0\}$. \\
+$\Luniv(N)$, $\Lambda_M$, $\Mrow$ & Universal $(n+m)\times(n+m)$ column-LM lifting~\eqref{eq:Luniv} with $\Lambda_M=\diag(\lambda_1,\dots,\lambda_m)$ and auxiliary species-scaling row set $\Mrow=\{m_1,\dots,m_m\}$. \\
+$\varphi_{\mathbf{L}}(I)$, $\calL_{\min}(\varphi_{\mathbf{L}})$ & Murota's LM surplus function $\rank Q[I,\cdot]+|\Gamma_T(I)|-|I|$ and its submodular zero-minimizer lattice. \\
+$(B_Q, \Bmatch)$, $B_T$, $\Qhat$ & Maximum independent matching with $E\sqcup\Mrow = B_Q\sqcup B_T$, normalized constant block $\Qhat=Q Q[B_Q,\cdot]^{-1}=\bdiag(\Chat,-\Vhat)$, and $\Lhat=[T\mid\Qhat]$. \\
+$G_{\mathrm{aux}}$, $\Pall$, $\Pact$, $\Ppass$, $\preLM$ & Auxiliary digraph on $E\sqcup\Mrow$; all SCCs $\Pall=\Pact\sqcup\Ppass$ (active vs.\ passive $1\times 1$ blocks); canonical reachability order $\preLM$. \\
+$d_a, k_a, \deg_a$, $\gamma$ & Per-block conservation count, cycle count, and $r$-degree $\deg_a=|M_a|-d_a=|E_a|-k_a$; lattice isomorphism $\gamma:\Downsets(\Pact,\preLM)\xrightarrow{\sim}\calB(N)$. \\
+$\PD$, $\gcons$, $U_{\mathrm{pred}}$ & Conservation-bearing blocks $\{v_b\in\Pact:d_b>0\}$; canonical conservation buffer $\bigcup_{v_b\in\PD}\gamma(\downarrow v_b)$; pre-specified Corollary~\ref{cor:single-law} zero set. \\
+$\supp_+(\ker S)$, $\eta_{\mathrm{flux}}$ & Exact-$\Q$ positive steady-state flux cone support; dimensionless flux-scaled ODE residual $\max_i|f_i(y^*)|/\max(1,F_{\mathrm{abs},i}(y^*))$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Output-Complete Subnetworks and the Conserved Buffering Index}
+
+A subnetwork $(M', E') \subseteq M \times E$ is called \emph{output-complete}, written $(M', E') \in \calOC$, if $M' \cap \inop(E \setminus E') = \emptyset$; i.e., no reaction outside $E'$ depends kinetically on any species inside $M'$.
+
+\begin{definition}[Conserved Buffering Index~\cite{okada2016law,hirono2021structural}]
+\label{def:buffering-index}
+For any subnetwork $(M', E') \subseteq M \times E$, its \emph{buffering index} is defined by the rank formula
+\begin{equation}
+  \lambda(M', E') := \rank S[M, E'] + \rank S[M \setminus M', E] - s.
+  \label{eq:lambda-rank}
+\end{equation}
+An output-complete subnetwork $(M', E') \in \calOC$ satisfying $\lambda(M', E') = 0$ is called a \emph{buffering structure}. Let $\calB(N) := \{(M', E') \in \calOC : \lambda(M', E') = 0\}$ denote the set of all buffering structures of $N$.
+\end{definition}
+
+\begin{lemma}[Equivalent Dimension-Count Formula]
+\label{lem:lambda-dim}
+For every subnetwork $(M', E') \subseteq M \times E$,
+\begin{equation}
+  \lambda(M', E') = |E'| - |M'| - K(M', E') + d_{\mathrm{loc}}(M', E'),
+  \label{eq:lambda-dim}
+\end{equation}
+where $K(M', E') := \dim(\ker S \cap \K^{E'})$ counts independent stoichiometric cycles supported inside $E'$, and $d_{\mathrm{loc}}(M', E') := d - \dim(\ker S^\top \cap \K^{M \setminus M'})$ counts conservation laws involving at least one species in $M'$.
+\end{lemma}
+
+\begin{proof}
+By rank--nullity applied to $S[M, E'] : \K^{E'} \to \K^m$, we have $\rank S[M, E'] = |E'| - K(M', E')$. Applying rank--nullity to $(S[M \setminus M', E])^\top : \K^{M \setminus M'} \to \K^n$, whose kernel is $\ker S^\top \cap \K^{M \setminus M'}$, gives
+\[
+  \rank S[M \setminus M', E] = (m - |M'|) - \bigl(d - d_{\mathrm{loc}}(M', E')\bigr).
+\]
+Adding both identities and subtracting $s = m - d$ yields~\eqref{eq:lambda-dim}.
+\end{proof}
+
+\begin{remark}[Baseline Sign Check \texttt{R1}]
+\label{rem:R1}
+Both~\eqref{eq:lambda-rank} and~\eqref{eq:lambda-dim} give $\lambda(\emptyset,\emptyset) = 0$ and $\lambda(M, E) = 0$. For the minimal $d=0$ flow network $\emptyset \xrightarrow{r_0} X \xrightarrow{r_1} \emptyset$ ($S = [1, -1]$, $m=s=1, n=2, d=0, K=1$), the output-complete subnetwork $(\emptyset, E) \in \calOC$ has $\lambda(\emptyset, E) = 1 + 1 - 1 = +1 = 2 - 0 - 1 + 0$. Note the sign convention: in regular networks, $\lambda(M',E') \ge 0$ on all of $\calOC$ (Theorem~\ref{thm:regularity}).
+\end{remark}
+
+\subsection{External Foundations from Murota (2010) and Kuhrs--Telek--Vassena (2026)}
+\label{sec:lm-foundations}
+
+A square matrix $\mathbf{L} = [T \mid Q] \in \K[z]^{N\times N}$ is a \emph{column-layered mixed matrix} (column-LM matrix)~\cite{murota2010matrices} if all nonzero entries of $T \in \K[z]^{N\times n_T}$ are distinct algebraically independent indeterminates over $\K$, and $Q \in \K^{N\times n_Q}$ is a constant matrix over $\K$ with $n_T + n_Q = N$. For any row subset $I \subseteq [N]$, let $\Gamma_T(I) := \{j \in [n_T] : \exists\, i \in I,\, T_{ij} \neq 0\}$ and define the \emph{LM surplus function}
+\begin{equation}
+  \varphi_{\mathbf{L}}(I) := \rank Q[I, \cdot] + |\Gamma_T(I)| - |I|.
+  \label{eq:surplus}
+\end{equation}
+Two column-LM matrices $\mathbf{L} = [T \mid Q]$ and $\Lbar = P_r [T \mid Q P_Q] P_c$ are \emph{LM-equivalent} if $P_r, P_c$ are permutation matrices and $P_Q \in \GL_{n_Q}(\K)$. We recall and cleanly separate four classical results from Murota~\cite{murota2010matrices} and the cross-block reachability theorem of Kuhrs--Telek--Vassena~\cite{kuhrs2026layered}:
+
+\begin{enumerate}[label=\textbf{(M\arabic*)},leftmargin=2.4em]
+  \item \textbf{Rank / Surplus Min--Max~\cite[Theorem~4.2.4]{murota2010matrices}:} $\rank_{\K(z)} \mathbf{L} = N + \min_{I \subseteq [N]} \varphi_{\mathbf{L}}(I)$. In particular, $\mathbf{L}$ is nonsingular ($\det\mathbf{L} \not\equiv 0$) iff $\min_{I\subseteq [N]} \varphi_{\mathbf{L}}(I) = 0$.
+  \item \textbf{Combinatorial Canonical Form (\textup{CCF1}--\textup{CCF5})~\cite[Theorem~4.4.4]{murota2010matrices}, \cite[Theorem~2.7]{kuhrs2026layered}:} When $\det\mathbf{L} \not\equiv 0$, the submodular minimizer lattice $\calL_{\min}(\varphi_{\mathbf{L}}) := \{I \subseteq [N] : \varphi_{\mathbf{L}}(I) = 0\}$ is invariant under LM-equivalence and canonically defines a row/column partition $[N] = M_1 \sqcup \dots \sqcup M_p$ and partial order $\preceq$ given by
+  \begin{equation}
+    M_a \preceq M_b \iff \bigl(\forall\, I \in \calL_{\min}(\varphi_{\mathbf{L}}) : M_a \subseteq I \implies M_b \subseteq I\bigr)
+    \label{eq:ktv-order}
+  \end{equation}
+  (matching~\cite[Eq.~(4)]{kuhrs2026layered}). An LM-equivalent matrix $\Lbar$ is \emph{in CCF} iff:
+  \begin{enumerate}[label=\textup{(CCF\arabic*)},leftmargin=4.2em]
+    \item $\Lbar$ is upper block-triangular: $\Lbar[M_a, M_b] = 0$ whenever $1 \le b < a \le p$;
+    \item $\Lbar[M_a, M_b] = 0$ whenever $M_a, M_b$ are incomparable under $\preceq$, and $\Lbar[M_a, M_b] \neq 0$ for every covering relation $M_a \prec' M_b$;
+    \item every diagonal block has maximal rank: $\rank \Lbar[M_a, M_a] = |M_a|$;
+    \item every diagonal block cofactor has maximal rank: $\rank \Lbar[M_a\setminus\{i\}, M_a\setminus\{j\}] = |M_a| - 1$ for all $i,j \in M_a$;
+    \item $\Lbar$ is the finest proper block-triangular matrix in its LM-equivalence class.
+  \end{enumerate}
+  \item \textbf{Single-Block Inverse Density~\cite[Theorem~4.5.4]{murota2010matrices}, \cite[Theorem~2.12]{kuhrs2026layered}:} If $\mathbf{L}$ is LM-irreducible (i.e., $p = 1$, $\calL_{\min}(\varphi_{\mathbf{L}}) = \{\emptyset, [N]\}$), then $\mathbf{L}^{-1}$ is fully dense: every entry is not identically zero ($\not\equiv 0$) in $\K(z)$.
+  \item \textbf{Determinant Irreducibility~\cite[Theorem~4.5.6]{murota2010matrices}, \cite[Theorem~2.11]{kuhrs2026layered}:} For a nonsingular column-LM matrix with nonempty symbolic part, $\det\mathbf{L}$ is irreducible in $\K[z]$ iff $\mathbf{L}$ is essentially LM-irreducible (at most one diagonal CCF block contains indeterminates, and all remaining diagonal blocks are $1\times 1$ scalars over $\K$).
+  \item \textbf{Cross-Block Reachability Inverse Density~\cite[Theorem~2.13]{kuhrs2026layered}:} If $\Lbar$ is \emph{in CCF} (satisfies \textup{(CCF1)}--\textup{(CCF5)}), then for all $a, b \in [p]$,
+  \[
+    \Lbar^{-1}[M_a, M_b] \text{ is fully dense (every entry $\not\equiv 0$ in $\K(z)$)} \iff M_a \preceq M_b,
+  \]
+  and $\Lbar^{-1}[M_a, M_b] \equiv 0$ otherwise. As emphasized in~\cite[Remark~2.14]{kuhrs2026layered}, the hypothesis ``in CCF'' is essential and does not hold automatically for arbitrary LM-equivalent representatives; we explicitly prove \textup{(CCF1)}--\textup{(CCF5)} in Lemma~\ref{lem:ccf-verify} prior to every invocation of~(M5).
+\end{enumerate}
+
+% ============================================================================
+\section{Universal Column-LM Lifting and Laurent UFD Dehomogenization}
+\label{sec:lifting}
+% ============================================================================
+
+Introduce $m$ fresh algebraically independent indeterminates $\lambda = (\lambda_1,\dots,\lambda_m)$ disjoint from $r$, and set $\Lambda_M := \diag(\lambda_1,\dots,\lambda_m)$. Index the $n+m$ rows by $E \sqcup \Mrow$ (where $\Mrow = \{m_1,\dots,m_m\}$ is a disjoint copy of $M$) and the $n+m$ columns by $M \sqcup \calK \sqcup \calV$ ($|M|=m$, $|\calK|=K$, $|\calV|=s$, so $m+K+s = n+m$).
+
+\begin{definition}[Universal Column-LM Lifting]
+\label{def:lifting}
+For any CRN $N = (M, E)$ with stoichiometric rank $s = \rank S$, cycle basis $C \in \K^{n\times K}$, and stoichiometric-image basis $V \in \K^{m\times s}$ ($\im V = \im S = \ker D$), define its \emph{universal column-LM lifting} by
+\begin{equation}
+  \Luniv(N) :=
+  \left(\begin{array}{c|cc}
+    R & C & 0 \\
+    \Lambda_M & 0 & -V
+  \end{array}\right)
+  \in \K[r,\lambda]^{(n+m)\times(n+m)}.
+  \label{eq:Luniv}
+\end{equation}
+\end{definition}
+
+In~\eqref{eq:Luniv}, the left symbolic block $T := \binom{R}{\Lambda_M} \in \K[r,\lambda]^{(n+m)\times m}$ has all nonzero entries equal to distinct algebraically independent indeterminates in $\{r_{\rho j} : (\rho,j)\in\calI\} \sqcup \{\lambda_1,\dots,\lambda_m\}$, while the right constant block $Q := \bdiag(C, -V) \in \K^{(n+m)\times n}$ has full column rank $K + s = n$. Thus $\Luniv(N)$ is a square column-LM matrix satisfying all preconditions of~(M1)--(M5) for \emph{arbitrary} $d \ge 0$ (see Figure~\ref{fig:lifting}). Notice that when $d=0$, $V \in \GL_m(\K)$ is invertible and the bottom rows collapse cleanly to $m$ passive $1\times 1$ constant blocks, recovering $[R \mid C]$ directly.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3.5pt, align=center, font=\small, inner sep=7pt},
+  arr/.style={->, >=latex, thick, cBlue}
+]
+  \node[box, fill=cLightRed, draw=cRed, minimum width=4.9cm] (A) at (0, 0) {%
+    \textbf{Conserved Sensitivity Matrix}\\[4pt]
+    $\Amat(r) = \begin{pmatrix} R & C \\ D & 0 \end{pmatrix}_{(n+d)\times(n+d)}$\\[4pt]
+    {\footnotesize Not LM: mixes $R, C, D$ across both axes}
+  };
+
+  \node[box, fill=cLightBlue, draw=cBlue, minimum width=6.2cm] (L) at (9.1, 0) {%
+    \textbf{Universal Column-LM Lifting}\\[4pt]
+    $\Luniv(N) = \left(\begin{array}{c|cc} R & C & 0 \\ \Lambda_M & 0 & -V \end{array}\right)_{(n+m)\times(n+m)}$\\[4pt]
+    {\footnotesize Pure column-LM $[T \mid Q]$, $\ker D = \im V$, $\rank Q = n$}
+  };
+
+  \node[box, fill=cLightGreen, draw=cGreen, minimum width=5.4cm] (CCF) at (17.2, 1.15) {%
+    \textbf{Canonical Active Poset $(\Pact, \preLM)$}\\[3pt]
+    {\footnotesize $\Downsets(\Pact)\cong\calB(N)$ (Thm.~\ref{thm:lattice})}\\
+    {\footnotesize $\det\Jaug = c\prod_{\deg_a\ge 1} h_a$ (Thm.~\ref{thm:factorization})}
+  };
+
+  \node[box, fill=cLightOrange, draw=cOrange, minimum width=5.4cm] (INV) at (17.2, -1.15) {%
+    \textbf{Sensitivity Support + Diagnosis}\\[3pt]
+    {\footnotesize $X_E, F_E$ entrywise + all-$D$ zero rows (Thms.~\ref{thm:species-rxn}--\ref{thm:flux})}\\
+    {\footnotesize Singular $\Rightarrow$ $\lambda(M'_{\mathrm{wit}},E'_{\mathrm{wit}})<0$ (Thm.~\ref{thm:regularity})}
+  };
+
+  \draw[arr] (A.east) -- node[above=2pt, font=\scriptsize, cBlue] {Dualize $D \mapsto V$} node[below=2pt, font=\scriptsize, cGray] {Scale by $\Lambda_M$} (L.west);
+  \draw[arr] (L.east) -- ++(0.75,0) |- (CCF.west);
+  \draw[arr] (L.east) -- ++(0.75,0) |- (INV.west);
+\end{tikzpicture}%
+}
+\caption{Overview of the universal column-LM lifting $\Luniv(N)$. Replacing the $d$ conservation rows $D$ by a basis $V$ of $\im S = \ker D$ coupled with $m$ auxiliary scaling indeterminates $\Lambda_M = \diag(\lambda_1,\dots,\lambda_m)$ restores pure column-LM structure $[T \mid Q]$ while preserving the exact determinant factorization, all four inverse sensitivity blocks, and the conserved buffering index.}
+\label{fig:lifting}
+\end{figure}
+
+Let $\tilde{R} := R\Lambda_M^{-1}$ (so $\tilde{R}_{\rho j} = r_{\rho j}/\lambda_j$) and $\tilde{\Amat} := \begin{pmatrix} \tilde{R} & C \\ D & 0 \end{pmatrix}$ over the Laurent polynomial ring $R_\Lambda := \K[\lambda_1^{\pm 1},\dots,\lambda_m^{\pm 1}][r]$.
+
+\begin{theorem}[Determinant, Four-Block Inverse, and Exact Surplus Identities]
+\label{thm:lifting}
+Let $N = (M, E)$ be a CRN with universal lifting $\Luniv(N)$.
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{(Determinant Identity)} There exist nonzero constants $\delta, \delta' \in \K^\times$, depending solely on the basis choices $C, D, V, \hat{S}$, such that in $R_\Lambda$,
+  \begin{equation}
+    \det \Luniv(N) = \delta \Bigl(\prod_{j=1}^m \lambda_j\Bigr) \det\begin{pmatrix} \hat{S}\tilde{R} \\ D \end{pmatrix} = \delta' \Bigl(\prod_{j=1}^m \lambda_j\Bigr) \det \tilde{\Amat}.
+    \label{eq:det-identity}
+  \end{equation}
+  In particular, $\det\Luniv(N) \not\equiv 0 \iff \det\Jaug(r) \not\equiv 0 \iff \det\Amat(r) \not\equiv 0$.
+
+  \item \textbf{(Four-Block Inverse Identities)} Assume $N$ is structurally regular. Then over $\K(r,\lambda)$,
+  \begin{align}
+    \Luniv^{-1}[M \sqcup \calK,\, E] &= \diag(\Lambda_M^{-1}, I_K)\, \tilde{\Amat}^{-1}[\cdot,\, E], \label{eq:inv-E}\\
+    \Luniv^{-1}[M \sqcup \calK,\, \Mrow]\, \DR &= \diag(\Lambda_M^{-1}, I_K)\, \tilde{\Amat}^{-1}[\cdot,\, \calD], \label{eq:inv-D}\\
+    \Luniv^{-1}[M \sqcup \calK,\, \Mrow]\, V &= 0. \label{eq:inv-V}
+  \end{align}
+
+  \item \textbf{(Exact Surplus Identity)} For every row subset $I = (E \setminus E') \sqcup (M \setminus M') \subseteq E \sqcup \Mrow$,
+  \begin{equation}
+    \varphi_{\Luniv}(E \setminus E',\, M \setminus M') = \lambda(M', E') + \bigl|M' \cap \inop(E \setminus E')\bigr|.
+    \label{eq:surplus-identity}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (1).} Factor $\Luniv(N) = \begin{pmatrix} \tilde{R} & C & 0 \\ I_m & 0 & -V \end{pmatrix} \diag(\Lambda_M, I_K, I_s)$ over $R_\Lambda$. Let $P_L := \binom{P_{\mathrm{row}}}{D} \in \K^{m\times m}$. Since $P_{\mathrm{row}} V \in \GL_s(\K)$, $DV = 0$, and $\rank D = d$, the matrix $P_L$ is invertible over $\K$. Left-multiplying the second block row by $P_L$ gives
+\[
+  \begin{pmatrix} I_n & 0 \\ 0 & P_L \end{pmatrix}
+  \begin{pmatrix} \tilde{R} & C & 0 \\ I_m & 0 & -V \end{pmatrix}
+  =
+  \begin{pmatrix} \tilde{R} & C & 0 \\ P_{\mathrm{row}} & 0 & -P_{\mathrm{row}} V \\ D & 0 & 0 \end{pmatrix}.
+\]
+Block Laplace expansion along the $\calV$-columns (where $-P_{\mathrm{row}}V$ is invertible with zero blocks above and below) gives $\det\Luniv(N) = \delta'(\prod_{j=1}^m \lambda_j)\det\tilde{\Amat}$ with $\delta' = \pm \det(-P_{\mathrm{row}} V)/\det P_L \in \K^\times$. Next choose a left inverse $\CL \in \K^{K\times n}$ with $\CL C = I_K$. Since $\ker\hat{S} = \im C$, the matrix $\binom{\hat{S}}{\CL} \in \GL_n(\K)$, and
+\[
+  \begin{pmatrix} \hat{S} & 0 \\ \CL & 0 \\ 0 & I_d \end{pmatrix}
+  \begin{pmatrix} \tilde{R} & C \\ D & 0 \end{pmatrix}
+  =
+  \begin{pmatrix} \hat{S}\tilde{R} & 0 \\ \CL\tilde{R} & I_K \\ D & 0 \end{pmatrix}
+\]
+yields $\det\tilde{\Amat} = \pm \det\binom{\hat{S}}{\CL}^{-1}\det\binom{\hat{S}\tilde{R}}{D}$, proving~\eqref{eq:det-identity} with $\delta := \pm \delta'\det\binom{\hat{S}}{\CL}^{-1} \in \K^\times$.
+
+\emph{Part (2).} Consider the linear system $\Luniv(N)\begin{psmallmatrix} x \\ \xi \\ z \end{psmallmatrix} = \begin{psmallmatrix} b_E \\ b_M \end{psmallmatrix}$ over $\K(r,\lambda)$. Setting $u := \Lambda_M x$ gives $\tilde{R} u + C\xi = b_E$ and $u - Vz = b_M$. Left-multiplying the second equation by $D$ (using $DV = 0$) yields $Du = Db_M$, hence $\tilde{\Amat}\binom{u}{\xi} = \binom{b_E}{Db_M}$ and therefore
+\[
+  \begin{pmatrix} x \\ \xi \end{pmatrix} = \diag(\Lambda_M^{-1}, I_K)\, \tilde{\Amat}^{-1} \begin{pmatrix} b_E \\ D b_M \end{pmatrix}.
+\]
+Substituting $(b_E, b_M) = (e_\rho, 0)$, $(0, \DR e_\alpha)$ (using $D\DR = I_d$), and $(0, V e_\beta)$ (using $DV = 0$) gives~\eqref{eq:inv-E},~\eqref{eq:inv-D}, and~\eqref{eq:inv-V}, respectively.
+
+\emph{Part (3).} Since $Q = \bdiag(C, -V)$, we have $\rank Q[I, \cdot] = \rank C[E\setminus E', \cdot] + \rank V[M\setminus M', \cdot]$. The kernel of $C[E\setminus E', \cdot]$ corresponds to vectors in $\ker S$ supported inside $E'$, so
+\[
+  \rank C[E\setminus E', \cdot] = K - K(M', E') = (n - s) - \bigl(|E'| - \rank S[M, E']\bigr).
+\]
+Because $\im V = \im S$, $\rank V[M\setminus M', \cdot] = \rank S[M\setminus M', E]$. Moreover, the rows $M\setminus M' \subseteq \Mrow$ cover columns $M\setminus M'$ of $\Lambda_M$, while rows $E\setminus E'$ cover additional columns $M' \cap \inop(E\setminus E')$ of $R$; hence $|\Gamma_T(I)| = (m - |M'|) + |M' \cap \inop(E\setminus E')|$. Finally, $|I| = (n - |E'|) + (m - |M'|)$. Summing gives
+\[
+  \varphi_{\Luniv}(I) = \rank S[M, E'] + \rank S[M\setminus M', E] - s + |M'\cap \inop(E\setminus E')| = \lambda(M', E') + |M'\cap \inop(E\setminus E')|. \qedhere
+\]
+\end{proof}
+
+Because $R_\Lambda = \K[\lambda_1^{\pm 1},\dots,\lambda_m^{\pm 1}][r]$ is the localization of the unique factorization domain (UFD) $\K[r,\lambda]$ at the multiplicative set generated by $\{\lambda_1,\dots,\lambda_m\}$, $R_\Lambda$ is itself a UFD. This allows us to dehomogenize $\det\Luniv(N)$ at $\lambda = \mathbf{1}$ without losing or merging any irreducible factors.
+
+\begin{lemma}[Laurent Polynomial UFD Dehomogenization]
+\label{lem:laurent}
+Assume $N$ is structurally regular, and let $\det\Jaug(r) = c \prod_{a=1}^q h_a(r)$ be its irreducible factorization in $\K[r]$ ($c \in \K^\times$, nonconstant irreducible $h_a \in \K[r]$). Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item In $\K[r,\lambda]$, the irreducible factorization of $\det\Luniv(N)$ is
+  \[
+    \det\Luniv(N) = \delta c \Bigl(\prod_{j \in M_0} \lambda_j\Bigr) \prod_{a=1}^q \tilde{h}_a(r,\lambda),
+  \]
+  where $M_0 := \{j \in M : \text{no } r_{\rho j} \text{ appears in } \det\Jaug(r)\}$, and each $\tilde{h}_a \in \K[r,\lambda]$ is irreducible, not divisible by any $\lambda_j$, and satisfies $\tilde{h}_a(r, \mathbf{1}) = h_a(r)$.
+  \item Evaluating at $\lambda = \mathbf{1}$ sends every monomial factor $\lambda_j$ to $1$ and maps the non-monomial irreducible factors of $\det\Luniv(N)$ in $\K[r,\lambda]$ bijectively onto $\{h_1,\dots,h_q\}$ in $\K[r]$, with zero merging, zero vanishing, and zero spurious factors.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Define the $\K[\lambda^{\pm 1}]$-algebra automorphism $\Phi : R_\Lambda \xrightarrow{\sim} R_\Lambda$ by $\Phi(r_{\rho j}) = r_{\rho j}\lambda_j^{-1}$ and $\Phi(\lambda_j) = \lambda_j$. By Theorem~\ref{thm:lifting}(1), $\det\Luniv(N) = \delta (\prod_{j=1}^m \lambda_j)\Phi(\det\Jaug(r))$ in $R_\Lambda$.
+
+Because each column $j$ of $R$ enters solely into column $j$ of $\Jaug(r)$, $\det\Jaug(r)$ has total degree at most $1$ in the column-$j$ indeterminates $\{r_{\rho j}\}_{\rho\in E}$ ($0$ if $j\in M_0$, $1$ if $j\notin M_0$) and is square-free. Setting $m_{aj} := \deg_{r_{\cdot j}}(h_a) \in \{0,1\}$, we have $\sum_{a=1}^q m_{aj} = 1$ for $j\notin M_0$ and $0$ for $j\in M_0$.
+
+For each $a \in \{1,\dots,q\}$, Gauss's Lemma implies that irreducible $h_a \in \K[r]$ remains prime in $\K[\lambda][r]$; since $\lambda_j \nmid h_a$ for every $j$, $h_a$ remains prime in the localization $R_\Lambda$. Because $\Phi$ is a ring automorphism of the UFD $R_\Lambda$, $\Phi(h_a)$ is irreducible in $R_\Lambda$. Define
+\[
+  \tilde{h}_a(r,\lambda) := \Bigl(\prod_{j=1}^m \lambda_j^{m_{aj}}\Bigr) \Phi(h_a(r)) \in \K[r,\lambda].
+\]
+By minimality of $m_{aj}$, $\lambda_j \nmid \tilde{h}_a$ in $\K[r,\lambda]$ for every $j$. If $\tilde{h}_a = u v$ in $\K[r,\lambda]$, irreducibility of $\tilde{h}_a$ in $R_\Lambda$ forces one factor, say $u$, to be a unit of $R_\Lambda$, i.e., $u = \beta \lambda^{\mathbf{b}}$ with $\beta \in \K^\times$ and $\mathbf{b} \in \Z_{\ge 0}^m$; since $\lambda_j \nmid \tilde{h}_a$, we obtain $\mathbf{b} = 0$ and $u \in \K^\times$. Hence $\tilde{h}_a$ is irreducible in $\K[r,\lambda]$. Multiplying over $a = 1,\dots,q$ gives $\det\Luniv(N) = \delta c (\prod_{j\in M_0}\lambda_j)\prod_{a=1}^q \tilde{h}_a(r,\lambda)$ in $\K[r,\lambda]$. Since $\Phi|_{\lambda=\mathbf{1}} = \mathrm{id}$, we have $\tilde{h}_a(r,\mathbf{1}) = h_a(r)$. Part~(2) follows immediately from unique factorization in $\K[r,\lambda]$.
+\end{proof}
+
+% ============================================================================
+\section{Active/Passive Dichotomy, Buffering Lattice Isomorphism, and Jacobian Factorization}
+\label{sec:lattice}
+% ============================================================================
+
+Assume $N$ is structurally regular. Fix any maximum independent matching $(B_Q, \Bmatch)$ of $\Luniv(N)$~\cite[Section~4.2]{murota2010matrices}: this partitions the row set $E \sqcup \Mrow = B_Q \sqcup B_T$ with $|B_Q| = n$, $|B_T| = m$, $Q[B_Q,\cdot] \in \GL_n(\K)$, and a bijection $\Bmatch : B_T \xrightarrow{\sim} M$ such that $T_{i, \Bmatch(i)} \neq 0$ for all $i \in B_T$. Set the normalized constant matrix
+\[
+  \Qhat := Q\, Q[B_Q,\cdot]^{-1} = \bdiag(\Chat, -\Vhat), \qquad \Qhat[B_Q, B_Q] = I_n,
+\]
+and form Murota's auxiliary digraph $G_{\mathrm{aux}}$ on vertex set $E \sqcup \Mrow$ with two edge types:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{$Q$-edges:} directed edges $i \to q$ ($i \in B_T$, $q \in B_Q$) whenever $(\Qhat)_{i, q} \neq 0$;
+  \item \textbf{$T$-edges:} directed edges $i' \to i$ ($i \in B_T$ matched to $j = \Bmatch(i)$, $i' \neq i$) whenever $j \in \Gamma_T(\{i'\})$.
+\end{itemize}
+By~\cite[Section~4.2 and Theorem~4.4.4]{murota2010matrices} (cf.~\cite[Section~2.1 and Theorem~2.7]{kuhrs2026layered}), a row subset $I \subseteq E \sqcup \Mrow$ lies in $\calL_{\min}(\varphi_{\Luniv})$ iff $I$ is an \emph{upset} (closed under outgoing edges) of $G_{\mathrm{aux}}$. Consequently, the strongly connected components (SCCs) of $G_{\mathrm{aux}}$ form the canonical CCF block partition $\Pall$, ordered by
+\[
+  u \preLM w \iff \text{$G_{\mathrm{aux}}$ contains a directed path from $u$ to $w$} \iff \bigl(\forall\, I \in \calL_{\min} : u \subseteq I \implies w \subseteq I\bigr),
+\]
+matching~\eqref{eq:ktv-order} verbatim. Complements $U = (E \sqcup \Mrow) \setminus I$ of minimizers are precisely the \emph{downsets} of $(\Pall, \preLM)$. For any row $x \in E \sqcup \Mrow$, let $v(x) \in \Pall$ denote the SCC containing $x$.
+
+\begin{theorem}[Passive-Row Dichotomy, Basis Invariance, and Buffering Lattice Isomorphism]
+\label{thm:lattice}
+Assume $N$ is structurally regular.
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{(Passive-Row Out-Degree 1 Dichotomy)} For any maximum independent matching $(B_Q, \Bmatch)$ and any species $j \in M$ with $r_j := \Bmatch^{-1}(j) \in B_T$, the species-scaling row $m_j \in \Mrow$ satisfies exactly one of:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{(Active)} $m_j$ lies in the same SCC of $G_{\mathrm{aux}}$ as $r_j$ (automatic if $m_j \in B_T$, since then $m_j = r_j$);
+    \item \emph{(Passive)} $m_j \in B_Q$, $\{m_j\}$ is a singleton SCC of $G_{\mathrm{aux}}$ whose unique outgoing edge is $m_j \to r_j$, and its CCF diagonal block is a $1\times 1$ nonzero constant block (zero reaction rows, zero symbolic columns).
+  \end{itemize}
+
+  \item \textbf{(Canonical Basis Invariance)} The partition $\Pall = \Pact \sqcup \Ppass$ into \emph{active blocks} (containing at least one reaction row or one symbolic column) and \emph{passive blocks} ($1\times 1$ constant blocks $\{m_j\} \subseteq \Mrow$) depends only on $\Luniv(N)$ and is invariant under all choices of $(B_Q, \Bmatch)$ and bases $C, V$.
+
+  \item \textbf{(Conserved Buffering Lattice Isomorphism)} Restrict $\preLM$ to $\Pact$ and set $E_a := v_a \cap E$, $M_a := \{j \in M : r_j \in v_a\}$ for each $v_a \in \Pact$. Then
+  \begin{equation}
+    \gamma : \Downsets(\Pact, \preLM) \longrightarrow \calB(N), \qquad
+    U_{\mathrm{act}} \longmapsto \Bigl(\bigcup_{v_a \in U_{\mathrm{act}}} M_a,\; \bigcup_{v_a \in U_{\mathrm{act}}} E_a\Bigr)
+    \label{eq:lattice-iso}
+  \end{equation}
+  is an isomorphism of finite distributive lattices; equivalently, $(\Pact, \preLM)$ is canonically isomorphic to the Birkhoff poset $\mathcal{J}(\calB(N))$ of join-irreducible elements of $(\calB(N), \subseteq)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (1).} Row $m_j$ has $\Gamma_T(\{m_j\}) = \{j\}$. If $m_j \in B_T$, then $\Bmatch(m_j) = j$, so $m_j = r_j$. If $m_j \in B_Q$, then $m_j$ has no outgoing $Q$-edges and a unique outgoing $T$-edge $m_j \to r_j$. Either $G_{\mathrm{aux}}$ has a directed path from $r_j$ back to $m_j$ (placing both in the same SCC), or no such return path exists, in which case $\{m_j\}$ is a singleton SCC paired solely with one $-V$-column, giving a $1\times 1$ constant CCF block.
+
+\emph{Part (2).} By~(M2), the canonical poset $(\Pall, \preLM)$ and the symbolic/constant column partition of each diagonal CCF block are invariants of the LM-equivalence class of $\Luniv(N)$, independent of $(B_Q, \Bmatch)$ and admissible basis changes of $C, V$. By Part~(1), $u \in \Ppass$ iff $u \subseteq \Mrow$, $|u| = 1$, and $\Lbar[u,u]$ has zero symbolic columns; hence $\Pact$ and $\Ppass$ are canonical invariants.
+
+\emph{Part (3).} Since $N$ is structurally regular, $\min \varphi_{\Luniv} = 0$, so Theorem~\ref{thm:lifting}(3) implies $\lambda(M', E') \ge 0$ for all $(M', E') \in \calOC$, and complementation $(E\setminus E', M\setminus M') \mapsto (M', E')$ yields an order-preserving bijection from output-complete downsets $\calD_{\mathrm{oc}} \subseteq \Downsets(\Pall, \preLM)$ onto $\calB(N)$.
+
+Let $U \in \Downsets(\Pall, \preLM)$ and let $I = (E\setminus E', M\setminus M') = (E \sqcup \Mrow) \setminus U$ be the complementary upset of $G_{\mathrm{aux}}$. Because $m_j \to r_j$ is an edge whenever $m_j \neq r_j$, every upset $I$ satisfies $m_j \in I \implies r_j \in I$. Conversely, $I$ is output-complete ($j \in \inop(E\setminus E') \implies m_j \in I$) iff $r_j \in I \implies m_j \in I$: indeed, $j \in \inop(E\setminus E')$ yields some $\rho \in E\setminus E' \subseteq I$ with either $\rho = r_j$ or a $T$-edge $\rho \to r_j$, forcing $r_j \in I$; conversely, $r_j \in I$ implies either $r_j = m_j \in I$ or $r_j \in E\setminus E'$ with $j \in \inop(E\setminus E')$. Thus $U \in \calD_{\mathrm{oc}}$ iff $m_j \in U \Leftrightarrow r_j \in U$ for every $j \in M$. For active $m_j$, $m_j$ and $r_j$ share an SCC so this holds automatically; for passive $\{m_j\}$, it uniquely fixes $U$ from $U_{\mathrm{act}} := U \cap \Pact$ via
+\[
+  \Psi(U_{\mathrm{act}}) := U_{\mathrm{act}} \cup \bigl\{\{m_j\} \in \Ppass : v(r_j) \in U_{\mathrm{act}}\bigr\}.
+\]
+To check $\Psi(U_{\mathrm{act}}) \in \Downsets(\Pall, \preLM)$ for every $U_{\mathrm{act}} \in \Downsets(\Pact, \preLM)$, suppose $w \in \Psi(U_{\mathrm{act}})$ and $x \preLM w$ ($x \neq w$). If $w = \{m_k\} \in \Ppass$, the edge $m_k \to r_k$ yields $x \preLM v(r_k) \in U_{\mathrm{act}}$, reducing to $w \in U_{\mathrm{act}}$. For $w \in U_{\mathrm{act}}$, if $x \in \Pact$ then $x \in U_{\mathrm{act}} \subseteq \Psi(U_{\mathrm{act}})$; if $x = \{m_j\} \in \Ppass$, its unique outgoing edge $m_j \to r_j$ forces any path from $x$ to $w$ to pass through $v(r_j)$, whence $v(r_j) \preLM w$, giving $v(r_j) \in U_{\mathrm{act}}$ and $x \in \Psi(U_{\mathrm{act}})$.
+
+Hence $\Psi : \Downsets(\Pact, \preLM) \xrightarrow{\sim} \calD_{\mathrm{oc}}$ is an order-preserving bijection. Under $\Psi(U_{\mathrm{act}})$, the reaction set is $\bigcup_{v_a \in U_{\mathrm{act}}} E_a$ and the species set is $\{j \in M : m_j \in \Psi(U_{\mathrm{act}})\} = \{j \in M : r_j \in U_{\mathrm{act}}\} = \bigcup_{v_a \in U_{\mathrm{act}}} M_a$. Thus $\gamma$ is a lattice isomorphism.
+\end{proof}
+
+\begin{example}[Classic Open Michaelis--Menten \texttt{R3}: Counterexample to Naive $d>0$ Extension of {\cite[Theorem~3.12]{kuhrs2026layered}}]
+\label{ex:open-mm}
+Consider the classic open Michaelis--Menten network
+\[
+  \emptyset \xrightarrow{r_0} S, \qquad S + E \xrightleftharpoons[r_2]{r_1} ES \xrightarrow{r_3} E + P, \qquad P \xrightarrow{r_4} \emptyset
+\]
+with $m = 4$, $n = 5$, $s = 3$, $d = 1$ (total enzyme conservation $E + ES = \ell$), and $K = 2$. The network is structurally regular with full exact-$\Q$ positive steady-state flux ($\supp_+(\ker S) = E$). Theorem~\ref{thm:lattice} yields $p_{\mathrm{act}} = 6$ active CCF blocks (Figure~\ref{fig:open-mm}), including the \emph{pure-conservation block} $B_2 = (\{E\}, \emptyset)$ with $d_2 = 1$ and $\deg_2 = 0$, and two pure-cycle blocks $B_3 = (\emptyset, \{r_2\})$ and $B_5 = (\emptyset, \{r_0\})$. Enumerating $\Downsets(\Pact, \preLM)$ gives $|\calB(N)| = 13$ buffering structures, among which \emph{four distinct pairs} share identical reaction subsets $E'$:
+\[
+  (\{S\}, \{r_1\}) \text{ vs.\ } (\{S,E\}, \{r_1\}), \quad
+  (\{S,P\}, \{r_1,r_4\}) \text{ vs.\ } (\{S,P,E\}, \{r_1,r_4\}),
+\]
+and the two analogous pairs including $r_2$. Adding the pure-conservation block $B_2 = (\{E\}, \emptyset)$ to any downset containing $B_1$ (but not $B_4$) enlarges $M'$ without altering $E'$. While~\cite[Theorem~3.12]{kuhrs2026layered} remains valid in its stated $d=0$ scope, this example proves that the $E' \leftrightarrow \calB(N)$ bijection cannot extend naively to $d > 0$: tracking the full active CCF poset $(\Pact, \preLM)$ is essential. Moreover, $\PD = \{B_2\}$ gives $\gcons = \downarrow B_2 = \{B_1, B_2\}$ with $M(\gcons) = \{S, E\}$, so Theorem~\ref{thm:species-acr} immediately predicts $M \setminus M(\gcons) = \{P, ES\}$ as exact structural s-ACR species (indeed $[ES]^* = k_0/k_3$ and $[P]^* = k_0/k_4$ are independent of total enzyme $\ell$).
+\end{example}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum width=2.45cm},
+  cons/.style={blk, fill=cLightOrange, draw=cOrange, thick},
+  acr/.style={blk, fill=cLightGreen, draw=cGreen, thick},
+  cyc/.style={blk, fill=cLightGray, draw=cGray, dashed},
+  norm/.style={blk, fill=cLightBlue, draw=cBlue},
+  edge/.style={->, >=latex, thick, black!75}
+]
+  % Shaded background for gamma_cons = {B1, B2}
+  \draw[draw=cOrange, dashed, thick, rounded corners=6pt, fill=cLightOrange!35]
+    (-3.3, -0.75) rectangle (1.55, 2.3);
+  \node[font=\scriptsize\bfseries, cOrange] at (-0.9, -1.02) {$\gcons = \downarrow B_2$ ($M=\{S,E\}$)};
+
+  \node[norm] (B1) at (0, 0) {\textbf{$B_1$}: $M=\{S\}$\\$E=\{r_1\}$, $\deg=1$};
+  \node[cons] (B2) at (-1.8, 1.55) {\textbf{$B_2$} ($d_2=1$)\\$M=\{E\},\, E=\emptyset$};
+  \node[cyc]  (B3) at ( 1.8, 1.55) {\textbf{$B_3$} ($k_3=1$)\\$M=\emptyset,\, E=\{r_2\}$};
+  \node[acr]  (B4) at (0, 3.1) {\textbf{$B_4$} (s-ACR)\\$M=\{ES\},\, E=\{r_3\}$};
+  \node[acr]  (B0) at (4.1, 3.1) {\textbf{$B_0$} (s-ACR)\\$M=\{P\},\, E=\{r_4\}$};
+  \node[cyc]  (B5) at (2.05, 4.55) {\textbf{$B_5$} ($k_5=1$)\\$M=\emptyset,\, E=\{r_0\}$};
+
+  \draw[edge] (B1) -- (B2);
+  \draw[edge] (B1) -- (B3);
+  \draw[edge] (B2) -- (B4);
+  \draw[edge] (B3) -- (B4);
+  \draw[edge] (B4) -- (B5);
+  \draw[edge] (B0) -- (B5);
+
+  % Annotation box
+  \node[draw=cGray, rounded corners=3pt, fill=white, align=left, font=\scriptsize, inner sep=6pt] at (10.35, 2.2) {%
+    \textbf{Key Conserved Phenomena ($d=1$):}\\[3pt]
+    1. \textbf{Pure-conservation block} $B_2 = (\{E\}, \emptyset)$\\
+       has $d_2 = 1,\, \deg_2 = 0$, creating $4$ pairs\\
+       of distinct buffering structures with identical $E'$\\
+       (e.g., $(\{S\},\{r_1\})$ vs.\ $(\{S,E\},\{r_1\})$).\\[3pt]
+    2. \textbf{Conservation--buffer duality (Thm.~\ref{thm:species-acr}):}\\
+       $\PD = \{B_2\} \Rightarrow \gcons = \{B_1, B_2\}$.\\
+       Complementary species $M\setminus M(\gcons) = \{P, ES\}$\\
+       exhibit exact structural s-ACR.\\[3pt]
+    3. \textbf{Jacobian factorization (Thm.~\ref{thm:factorization}):}\\
+       $3$ positive-degree blocks ($B_0, B_1, B_4$, each $\deg=1$)\\
+       $\Rightarrow \det\Jaug(r)$ factors into $3$ linear irreducibles.
+  };
+\end{tikzpicture}%
+}
+\caption{Active CCF Hasse diagram $(\Pact,\preLM)$ of classic open Michaelis--Menten (Example~\ref{ex:open-mm}). Arrows point upward in $\preLM$ ($u \to w$ indicates $u \prec' w$; perturbations in an upper block propagate downward to all reachable lower blocks).}
+\label{fig:open-mm}
+\end{figure}
+
+For each active block $v_a \in \Pact$, define its local conservation count $d_a := |v_a \cap \Mrow \cap B_T|$, local cycle count $k_a := |v_a \cap E \cap B_Q|$, and $r$-degree $\deg_a := |M_a| - d_a$. Because each diagonal CCF block $\Lbar[v_a, v_a]$ is square of size $|v_a| = |E_a| + |v_a\cap\Mrow| = |M_a| + k_a + |v_a\cap\Mrow\cap B_Q|$ and $|v_a\cap\Mrow| = d_a + |v_a\cap\Mrow\cap B_Q|$, we obtain the exact block accounting identities
+\begin{equation}
+  \deg_a = |M_a| - d_a = |E_a| - k_a \ge 0, \qquad
+  \sum_{v_a \in \Pact} d_a = d, \qquad
+  \sum_{v_a \in \Pact} k_a = K, \qquad
+  \sum_{v_a \in \Pact} \deg_a = s.
+  \label{eq:block-accounting}
+\end{equation}
+
+\begin{theorem}[Symbolic Augmented Jacobian Irreducible Factorization]
+\label{thm:factorization}
+Assume $N$ is structurally regular. Then the irreducible factorization of $\det\Jaug(r)$ in $\K[r]$ is in canonical bijection with the active blocks $v_a \in \Pact$ satisfying $\deg_a \ge 1$:
+\begin{equation}
+  \det\Jaug(r) = c \prod_{\substack{v_a \in \Pact \\ \deg_a \ge 1}} h_a(r), \qquad h_a(r) := \det \Lbar[v_a, v_a](r, \mathbf{1}),
+  \label{eq:jac-factor}
+\end{equation}
+where $c \in \K^\times$ and each $h_a(r) \in \K[r]$ is irreducible and homogeneous of total $r$-degree $\deg_a$. Moreover, $\det\Jaug(r)$ is reducible in $\K[r]$ if and only if $N$ admits a buffering structure $(M', E') \in \calB(N)$ with $0 < \rank S[M, E'] < s$.
+\end{theorem}
+
+\begin{proof}
+By~(M2) and~(M4), $\det\Luniv(N) = \pm \prod_{u \in \Pall} \det\Lbar[u,u](r,\lambda)$, where every nonconstant diagonal block determinant $\det\Lbar[u,u](r,\lambda)$ is irreducible in $\K[r,\lambda]$. Within any active diagonal block $\Lbar[v_a, v_a]$, all entries in rows $v_a \cap \Mrow$ and all entries in the $k_a$ columns of $C$ have $r$-degree $0$, whereas every symbolic $R$-entry in rows $E_a$ has $r$-degree $1$. Because the $k_a$ columns of $C$ are nonzero only in rows $E_a$, every nonzero permutation term in $\det\Lbar[v_a, v_a]$ chooses $k_a$ entries of $C$ from $E_a$ and $|E_a| - k_a = \deg_a$ symbolic $R$-entries from the remaining rows of $E_a$. Hence $\det\Lbar[v_a, v_a](r,\lambda)$ is homogeneous in $r$ of exact degree $\deg_a$:
+\begin{itemize}[leftmargin=1.5em]
+  \item passive blocks and pure-cycle blocks ($\deg_a = 0,\, d_a = 0$) contribute nonzero scalars in $\K^\times$;
+  \item pure-conservation blocks ($E_a = \emptyset,\, |M_a| = d_a = 1,\, \deg_a = 0$) contribute a single monomial factor $\lambda_j$;
+  \item active blocks with $\deg_a \ge 1$ contribute irreducible non-monomial factors of exact $r$-degree $\deg_a$.
+\end{itemize}
+By Lemma~\ref{lem:laurent}, setting $\lambda = \mathbf{1}$ maps $\{\det\Lbar[v_a, v_a](r,\mathbf{1}) : \deg_a \ge 1\}$ bijectively onto the distinct (square-free) irreducible factors of $\det\Jaug(r)$ in $\K[r]$ (with no repeated factors across blocks). Finally, for any downset $U_{\mathrm{act}} \subseteq \Pact$ with $(M',E') = \gamma(U_{\mathrm{act}}) \in \calB(N)$, we have $\rank S[M, E'] = |E'| - K(M',E') = \sum_{v_a \in U_{\mathrm{act}}} (|E_a| - k_a) = \sum_{v_a \in U_{\mathrm{act}}} \deg_a$. Therefore $\det\Jaug(r)$ is reducible (has at least two irreducible factors) iff there exist at least two active blocks with $\deg_a \ge 1$, which holds iff some downset $U_{\mathrm{act}}$ satisfies $0 < \sum_{v_a \in U_{\mathrm{act}}} \deg_a < s$.
+\end{proof}
+
+% ============================================================================
+\section{Symbolic Sensitivity, Conservation--Buffer Duality, Flux ACR, and Dynamical Bridges}
+\label{sec:sensitivity}
+% ============================================================================
+
+To invoke the cross-block inverse density theorem~(M5) (\cite[Theorem~2.13]{kuhrs2026layered}) without falling into the trap noted in~\cite[Remark~2.14]{kuhrs2026layered}, we first prove that both the normalized reference matrix $\Lhat = [T \mid \Qhat]$ and every poset-compatible upper block-triangular $Q$-column transformation $\Lbar = [T \mid \Qhat P_Q]$ satisfy all five CCF axioms \textup{(CCF1)}--\textup{(CCF5)}, and that passing from $\Luniv$ to $\Lhat$ leaves the top $m$ inverse rows $M$ and the cycle-projection product $C\Luniv^{-1}[\calK,\cdot]$ invariant.
+
+\begin{lemma}[Verification of \textup{(CCF1)}--\textup{(CCF5)} for $\Lhat$ and $\Lbar$, and Row-Block Invariance]
+\label{lem:ccf-verify}
+Assume $N$ is structurally regular, fix a maximum independent matching $(B_Q, \Bmatch)$, and set $\Qhat := Q\, Q[B_Q,\cdot]^{-1} = \bdiag(\Chat, -\Vhat)$ (so $\Qhat[B_Q, B_Q] = I_n$). Order the SCC blocks $\Pall = \{u_1,\dots,u_p\}$ in a linear extension of $\preLM$ ($u_a \preLM u_b \implies a \le b$). Partition the rows of $\Lhat := [T \mid \Qhat]$ by $u_a$, and partition its columns by assigning each $T$-column $j \in M$ to $v(r_j)$ (where $r_j = \Bmatch^{-1}(j) \in B_T$) and each $\Qhat$-column $q \in B_Q$ to $v(q)$. Let $P_Q \in \GL_n(\K)$ be any constant column transformation compatible with $\preLM$—meaning that $P_Q[u_a, u_a]$ is invertible for every $u_a$ (vacuously $0\times 0$ if $u_a \cap B_Q = \emptyset$) and $P_Q[u_a, u_b] = 0$ whenever $u_a \npreLM u_b$—and set $\Lbar := [T \mid \Qhat P_Q]$. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\Lhat$ satisfies all five CCF axioms \textup{(CCF1)}--\textup{(CCF5)}; hence~(M5) applies to $\Lhat$.
+  \item $\Lbar$ also satisfies all five CCF axioms \textup{(CCF1)}--\textup{(CCF5)}; hence~(M5) applies to $\Lbar$.
+  \item \textbf{(Invariance on $M$-Rows and Cycle Projections)} Over $\K(r,\lambda)$,
+  \begin{equation}
+    \Luniv^{-1}[M, \cdot] = \Lhat^{-1}[M, \cdot], \qquad C\,\Luniv^{-1}[\calK, \cdot] = \Chat\,\Lhat^{-1}[\calK_{\mathrm{hat}}, \cdot],
+    \label{eq:row-invariance}
+  \end{equation}
+  and whenever $P_Q = \bdiag(P_C, I_s)$ with $\bar{C} := \Chat P_C$, $C\,\Luniv^{-1}[\calK, \cdot] = \bar{C}\,\Lbar^{-1}[\calK_{\mathrm{bar}}, \cdot]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (1).} Let $u_a, u_b \in \Pall$. For any $T$-column $j$ of block $u_b$ ($r_j \in u_b \cap B_T$) and row $i' \in u_a$, $T_{i',j} \neq 0$ implies either $i' = r_j$ ($u_a = u_b$) or a $T$-edge $i' \to r_j$ in $G_{\mathrm{aux}}$ ($u_a \preLM u_b$). For any $\Qhat$-column $q \in u_b \cap B_Q$ and row $i \in u_a$: if $i \in B_Q$, then $(\Qhat)_{i,q} = \delta_{i,q}$ (nonzero only when $i=q$, so $u_a=u_b$); if $i \in B_T$, then $(\Qhat)_{i,q} \neq 0$ implies a $Q$-edge $i \to q$ in $G_{\mathrm{aux}}$ ($u_a \preLM u_b$). Hence $\Lhat[u_a, u_b] = 0$ whenever $u_a \npreLM u_b$. Since $(u_1,\dots,u_p)$ is a linear extension of $\preLM$, $b < a \implies u_a \npreLM u_b$, establishing \textup{(CCF1)} and the zero half of \textup{(CCF2)}. For any covering edge $u_a \prec' u_b$, no intermediate SCC lies between $u_a$ and $u_b$, so $G_{\mathrm{aux}}$ contains a direct edge from some node in $u_a$ to some node in $u_b$; whether it is a $T$-edge or a $Q$-edge, it yields a nonzero entry in $\Lhat[u_a, u_b]$, establishing the nonzero half of \textup{(CCF2)}. Each diagonal block $\Lhat[u_a, u_a]$ is square of size $|u_a|$; nonsingularity and upper block-triangularity force $\rank \Lhat[u_a, u_a] = |u_a|$, giving \textup{(CCF3)}. Because each $\Lhat[u_a, u_a]$ corresponds to a single SCC of $G_{\mathrm{aux}}$, it is LM-irreducible, so~(M3) implies $(\Lhat[u_a, u_a])^{-1}$ is fully dense; equivalently every cofactor has full rank $|u_a|-1$, giving \textup{(CCF4)}. Finally, \textup{(CCF5)} follows from~(M2) since the partition agrees with $\calL_{\min}(\varphi_{\Luniv})$ and every diagonal block is LM-irreducible.
+
+\emph{Part (2).} Set $\bar{Q} := \Qhat P_Q$. For all $u_a, u_b \in \Pall$, $\bar{Q}[u_a, u_b] = \sum_{u_c} \Qhat[u_a, u_c] P_Q[u_c, u_b]$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $u_a \npreLM u_b$, then by transitivity of $\preLM$ no block $u_c$ can satisfy both $u_a \preLM u_c$ (necessary for $\Qhat[u_a, u_c] \neq 0$) and $u_c \preLM u_b$ (necessary for $P_Q[u_c, u_b] \neq 0$). Hence $\bar{Q}[u_a, u_b] = 0$, and with $T[u_a, u_b] = 0$ we obtain $\Lbar[u_a, u_b] = 0$, proving \textup{(CCF1)} and the zero half of \textup{(CCF2)}.
+  \item If $u_a \prec' u_b$ is a covering edge: if $T[u_a, u_b] \neq 0$, then $\Lbar[u_a, u_b] \neq 0$ immediately since $T$ is untouched. Otherwise $T[u_a, u_b] = 0$, so Part~(1) forces $\Qhat[u_a, u_b] \neq 0$. Because no block lies strictly between $u_a$ and $u_b$, the sum reduces to
+  \[
+    \bar{Q}[u_a, u_b] = \Qhat[u_a, u_a]\, P_Q[u_a, u_b] + \Qhat[u_a, u_b]\, P_Q[u_b, u_b].
+  \]
+  If $u_a \cap B_Q = \emptyset$ or $P_Q[u_a, u_b] = 0$, then $\bar{Q}[u_a, u_b] = \Qhat[u_a, u_b]\, P_Q[u_b, u_b] \neq 0$ because $\Qhat[u_a, u_b] \neq 0$ and $P_Q[u_b, u_b]$ is invertible. If $u_a \cap B_Q \neq \emptyset$ and $P_Q[u_a, u_b] \neq 0$, restricting to rows $u_a \cap B_Q$ (where $\Qhat[u_a \cap B_Q, u_a \cap B_Q] = I$ and $\Qhat[u_a \cap B_Q, u_b \cap B_Q] = 0$ since $u_a \neq u_b$) yields $\bar{Q}[u_a \cap B_Q, u_b] = I \cdot P_Q[u_a, u_b] + 0 = P_Q[u_a, u_b] \neq 0$, whence $\bar{Q}[u_a, u_b] \neq 0$. Thus no covering edge can cancel, establishing the nonzero half of \textup{(CCF2)}.
+  \item Each diagonal block $\Lbar[u_a, u_a] = [T[u_a, u_a] \mid \Qhat[u_a, u_a] P_Q[u_a, u_a]]$ is LM-equivalent to $\Lhat[u_a, u_a]$ via the invertible block-internal column operation $P_Q[u_a, u_a]$, preserving full rank \textup{(CCF3)}, LM-irreducibility and full cofactor rank \textup{(CCF4)} (via~(M3)), and finest proper block-triangularity \textup{(CCF5)}.
+\end{itemize}
+
+\emph{Part (3).} Indexing directly by row/column labels, $\Lhat = \Luniv \diag(I_m, Q[B_Q,\cdot]^{-1})$, hence $\Lhat^{-1} = \diag(I_m, Q[B_Q,\cdot])\,\Luniv^{-1}$. Restricting to the $M$-rows yields $\Lhat^{-1}[M,\cdot] = \Luniv^{-1}[M,\cdot]$ identically. Since $Q[B_Q,\cdot] = \bdiag(C[B_Q\cap E,\cdot], -V[B_Q\cap\Mrow,\cdot])$, we obtain $\Chat \Lhat^{-1}[\calK_{\mathrm{hat}},\cdot] = C C[B_Q\cap E,\cdot]^{-1} C[B_Q\cap E,\cdot] \Luniv^{-1}[\calK,\cdot] = C \Luniv^{-1}[\calK,\cdot]$, and identically for $\bar{C} = \Chat P_C$ because $\Lbar^{-1}[\calK_{\mathrm{bar}},\cdot] = P_C^{-1}\Lhat^{-1}[\calK_{\mathrm{hat}},\cdot]$.
+\end{proof}
+
+\subsection{Species-to-Reaction Sensitivity and Conservation--Buffer Duality}
+
+\begin{theorem}[Symbolic All-or-None Species-to-Reaction Sensitivity]
+\label{thm:species-rxn}
+Assume $N$ is structurally regular. For every species $X_m \in M_a$ and every reaction $\rho \in E_b$ ($v_a, v_b \in \Pact$),
+\begin{equation}
+  \bigl(\Amat(r)^{-1}\bigr)_{m, \rho} \not\equiv 0 \text{ in } \K(r) \iff v_a \preLM v_b.
+  \label{eq:thm4}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Under the field automorphism $\Phi : \K(r,\lambda) \xrightarrow{\sim} \K(r,\lambda)$ extending Lemma~\ref{lem:laurent}, $(\Amat(r)^{-1})_{m,\rho} \not\equiv 0 \iff (\tilde{\Amat}^{-1})_{m,\rho} \not\equiv 0$. By Theorem~\ref{thm:lifting}(2) and Lemma~\ref{lem:ccf-verify}(3), $(\Lhat^{-1})_{m,\rho} = (\Luniv^{-1})_{m,\rho} = \lambda_m^{-1}(\tilde{\Amat}^{-1})_{m,\rho}$. Since $\Lhat$ is in CCF by Lemma~\ref{lem:ccf-verify}(1), (M5) gives $(\Lhat^{-1})_{m,\rho} \not\equiv 0 \iff v_a \preLM v_b$.
+\end{proof}
+
+Now define the set of \emph{conservation-bearing active blocks} and the \emph{canonical conservation buffer}:
+\begin{equation}
+  \PD := \{v_b \in \Pact : d_b > 0\}, \qquad \gcons := \bigcup_{v_b \in \PD} \gamma(\downarrow v_b) \in \calB(N).
+  \label{eq:gcons}
+\end{equation}
+(When $d=0$, $\PD = \emptyset$ and $\gcons = (\emptyset,\emptyset)$ so the result below holds vacuously; nontrivial structural species ACR arises for $d \ge 1$.)
+
+\begin{theorem}[Conservation--Buffer Duality for Local Structural Species ACR]
+\label{thm:species-acr}
+Assume $N$ is structurally regular. For every species $X_m \in M$,
+\begin{equation}
+  \Amat(r)^{-1}[m, \calD] \equiv 0 \text{ in } \K(r)^{1\times d} \iff X_m \notin M(\gcons).
+  \label{eq:thm5}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $w_m^\top := \Luniv^{-1}[m, \Mrow] = \Lhat^{-1}[m, \Mrow] \in \K(r,\lambda)^{1\times m}$ (using Lemma~\ref{lem:ccf-verify}(3)). By Theorem~\ref{thm:lifting}(2), $w_m^\top V = 0$ and $w_m^\top \DR = \lambda_m^{-1}\tilde{\Amat}^{-1}[m, \calD]$. Because $[V \;\; \DR] \in \GL_m(\K)$,
+\[
+  \Amat(r)^{-1}[m, \calD] \equiv 0 \iff \tilde{\Amat}^{-1}[m, \calD] \equiv 0 \iff w_m^\top [V \;\; \DR] \equiv 0 \iff w_m^\top \equiv 0.
+\]
+Let $X_m \in M_a$ ($v_a \in \Pact$). We claim that in $G_{\mathrm{aux}}$,
+\begin{equation}
+  v_a \in \gcons \iff \exists\, m_j \in \Mrow \text{ such that } v_a \preLM v(m_j).
+  \label{eq:star-reach}
+\end{equation}
+Indeed, for ($\Rightarrow$), if $v_a \in \gcons$, then $v_a \preLM v_b$ for some $v_b \in \PD$; picking any $m_j \in v_b \cap \Mrow \cap B_T$ gives $v(m_j) = v_b$ and $v_a \preLM v(m_j)$. For ($\Leftarrow$), suppose $v_a \preLM v(m_j)$ for some $m_j \in \Mrow$. If $m_j \in B_T$, then $m_j \in v(m_j) \cap \Mrow \cap B_T$, so $v(m_j) \in \PD$ and $v_a \in \gcons$. Otherwise $m_j \in B_Q$. If $v_a = v(m_j)$, then $\{m_j\}$ cannot be a passive singleton block (since $v_a \in \Pact$ whereas passive singletons lie in $\Ppass$); by the Theorem~\ref{thm:lattice}(1) dichotomy, $m_j$ is active, so $r_j \in v_a \cap B_T$ ($r_j \neq m_j$) has a directed path to $m_j$ inside the SCC $v_a$; if $v_a \precLM v(m_j)$, there is a nontrivial directed path from $v_a$ to $m_j$ in $G_{\mathrm{aux}}$. In either case, let $u \to m_j$ be the last edge of this path entering $m_j$; then $v_a \preLM v(u)$. Because every $T$-edge has its head in $B_T$ while $m_j \in B_Q$, the edge $u \to m_j$ must be a $Q$-edge ($u \in B_T$ and $(\Qhat)_{u, m_j} \neq 0$). Since $\Qhat = \bdiag(\Chat, -\Vhat)$ and $m_j \in \Mrow$, we must have $u \in \Mrow \cap B_T$, whence $v(u) \in \PD$ and $v_a \preLM v(u)$, so $v_a \in \gcons$. This establishes~\eqref{eq:star-reach}.
+
+Because $\Lhat$ is in CCF (Lemma~\ref{lem:ccf-verify}(1)), (M5) states that $(\Lhat^{-1})_{m, m_j} \not\equiv 0 \iff v_a \preLM v(m_j)$ for every $m_j \in \Mrow$. Combining this with~\eqref{eq:star-reach} yields $w_m^\top \equiv 0 \iff v_a \notin \gcons \iff X_m \notin M(\gcons)$. By the exact same application of~\eqref{eq:star-reach} and~(M5) to $\Lhat$, for every active block $v_c \notin \gcons$ and every $\Chat$-column $q \in K(v_c)$, we also have $\Lhat^{-1}[q, \Mrow] \equiv 0$.
+\end{proof}
+
+\begin{corollary}[Physical-Direction Single-Conservation-Law Filtration]
+\label{cor:single-law}
+Fix a conservation basis $D$ and a physical perturbation $\delta\ell \in \K^d$ holding complementary totals fixed along $\DR$ (equivalently $\delta x_0 = \DR\delta\ell$ with $D\delta x_0 = \delta\ell$). Then the symbolic steady-state concentration response is
+\[
+  \delta \bar{x}_m(\delta\ell) = \Amat(r)^{-1}[m, \calD]\,\delta\ell = \lambda_m\, \Lhat^{-1}[m, \Mrow]\,\delta x_0\big|_{\lambda = \mathbf{1}}.
+\]
+Whenever $\supp(\delta x_0) \subseteq M(\gamma)$ for a buffering structure $\gamma \in \calB(N)$, $\delta\bar{x}_m(\delta\ell) \equiv 0$ for every $X_m \notin M(\gamma)$. In particular, perturbing a single species $X_p \in M_{a(p)}$ ($\delta x_0 = e_p$) leaves every species $X_m \notin M(\gamma(\downarrow v_{a(p)}))$ strictly invariant.
+\end{corollary}
+
+\subsection{Exact Symbolic Flux Sensitivity and Structural Flux ACR}
+
+Define the \emph{symbolic flux sensitivity matrix} $\Fmat(r) := C \Amat(r)^{-1}[\calK, \cdot] \in \K(r)^{n\times(n+d)}$, which is manifestly invariant under any basis change $C \mapsto C P_C$ ($P_C \in \GL_K(\K)$) of $\ker S$. Proving that multi-block sums of cycle sensitivities cannot cancel identically in $\K(r,\lambda)$ requires two algebraic lemmas on irreducible diagonal CCF blocks.
+
+\begin{lemma}[Irreducible LM-Block Polynomial Cofactor Pole Lemma]
+\label{lem:cofactor-pole}
+Let $M(z) = [T_1(z) \mid Q_1] \in \K[z]^{N_1\times N_1}$ be an irreducible regular diagonal CCF block of a column-LM matrix, where $T_1(z)$ has $|M_1| \ge 1$ columns whose nonzero entries are distinct algebraically independent indeterminates in $z$, and $Q_1 \in \K^{N_1\times |Q_1|}$ has full column rank $|Q_1| = N_1 - |M_1| \ge 1$. Fix a column $q_1^*$ of $Q_1$, let $\F \supseteq \K$ be an extension field generated over $\K$ by indeterminates disjoint from $z$, and let $v \in \F^{N_1}$. If $\det M(z)$ divides $(\adj(M(z))\, v)_{q_1^*}$ in $\F[z]$, then $v \in \im_{\F}(Q_1)$.
+\end{lemma}
+
+\begin{proof}
+Let $M^{(q_1^* \leftarrow v)}(z)$ denote $M(z)$ with column $q_1^*$ replaced by $v$. By Cramer's rule in $\F[z]$, $(\adj(M(z))\, v)_{q_1^*} = \det M^{(q_1^* \leftarrow v)}(z)$. Since every column of $T_1(z)$ is homogeneous of degree $1$ in $z$ while $Q_1$ and $v$ have degree $0$ in $z$, both $\det M(z)$ and $\det M^{(q_1^* \leftarrow v)}(z)$ are homogeneous of total degree $|M_1|$ in $z$. Divisibility in $\F[z]$ therefore forces
+\[
+  \det M^{(q_1^* \leftarrow v)}(z) = \gamma \cdot \det M(z) \quad \text{in } \F[z]
+\]
+for some scalar $\gamma \in \F$. Setting $w := v - \gamma Q_1[\cdot, q_1^*] \in \F^{N_1}$ and using multilinearity in column $q_1^*$ gives the polynomial identity
+\[
+  \det\bigl[T_1(z) \;\big|\; Q_1^{\setminus q_1^*} \;\big|\; w\bigr] \equiv 0 \quad \text{in } \F[z],
+\]
+where $Q_1^{\setminus q_1^*}$ is $Q_1$ with column $q_1^*$ deleted (having full column rank $|Q_1| - 1$).
+
+Suppose for contradiction that $w \notin \im_{\F}(Q_1^{\setminus q_1^*})$. Let $\pi : \overline{\F}^{N_1} \to \overline{\F}^{N_1} / \im_{\overline{\F}}(Q_1^{\setminus q_1^*})$ be the quotient map (target dimension $N_1 - (|Q_1| - 1) = |M_1| + 1$), so $\pi(w) \neq 0$. Because $\det M(z) \not\equiv 0$, the columns $\pi(t_j(z))$ ($j \in M_1$) are linearly independent on a nonempty Zariski-open subset $U_{\mathrm{gen}}$ of the indeterminate space; the vanishing determinant forces $\pi(w) \in \spann\{\pi(t_j(z)) : j \in M_1\}$ on $U_{\mathrm{gen}}$.
+
+Choose an inclusion-minimal subset $J \subseteq M_1$ such that $\pi(w) \in \spann\{\pi(t_j(z)) : j \in J\}$ on a nonempty Zariski-open subset; since $\pi(w) \neq 0$, $J \neq \emptyset$. For each $j \in J$, let $U_j := \spann_{\overline{\F}}\{\pi(e_\alpha) : (\alpha, j) \in \supp(T_1)\}$, and let $U_J := \sum_{j \in J} U_j$. Fix a generic specialization $(u_j)_{j \in J} \in \prod_{j \in J} U_j$ and set $W := \spann\{u_j : j \in J\}$ ($\dim W \le |J|$). By minimality of $J$, the unique linear dependence $\pi(w) = \sum_{j \in J} c_j u_j$ satisfies $c_{j_0} \neq 0$ for every $j_0 \in J$; hence for every $j_0 \in J$,
+\[
+  H_{j_0} := \spann\bigl(\{\pi(w)\} \cup \{u_j : j \in J \setminus \{j_0\}\}\bigr) = W.
+\]
+Holding $\{u_j : j \neq j_0\}$ fixed and varying the independent generic vector $u'_{j_0}$ across a Zariski-open dense subset of $U_{j_0}$, the dependence $\pi(w) \in \spann(\{u'_{j_0}\} \cup \{u_j : j \neq j_0\})$ (with nonzero coefficient on $u'_{j_0}$ by minimality of $J$) forces $u'_{j_0} \in H_{j_0} = W$. Since $W$ is Zariski-closed, $U_{j_0} \subseteq W$ for every $j_0 \in J$, whence $U_J \subseteq W$ and therefore $\dim U_J \le |J|$.
+
+Now let $\Gamma_{\mathrm{row}}(J) := \{\alpha \in [N_1] : \exists\, j \in J,\, (\alpha, j) \in \supp(T_1)\}$ and $I_0 := [N_1] \setminus \Gamma_{\mathrm{row}}(J)$. By the First Isomorphism Theorem and rank--nullity on $Q_1^{\setminus q_1^*}[I_0, \cdot]$,
+\[
+  \dim U_J = |\Gamma_{\mathrm{row}}(J)| - \dim\bigl(\im Q_1^{\setminus q_1^*} \cap \overline{\F}^{\Gamma_{\mathrm{row}}(J)}\bigr)
+  = (N_1 - |I_0|) - (N_1 - |M_1| - 1) + \rank Q_1^{\setminus q_1^*}[I_0, \cdot] \le |J|,
+\]
+which simplifies to $\rank Q_1^{\setminus q_1^*}[I_0, \cdot] + (|M_1| - |J|) - |I_0| \le -1$. In the irreducible block $M = [T_1 \mid Q_1]$, we have $T_1[I_0, J] = 0 \implies |\Gamma_{T_1}(I_0)| \le |M_1| - |J|$ and $\rank Q_1[I_0, \cdot] \le \rank Q_1^{\setminus q_1^*}[I_0, \cdot] + 1$, giving
+\[
+  \varphi_M(I_0) = \rank Q_1[I_0, \cdot] + |\Gamma_{T_1}(I_0)| - |I_0| \le -1 + 1 = 0.
+\]
+Because $M$ is a regular irreducible CCF block~(M2), $\varphi_M(I) \ge 0$ for all $I$ and $\varphi_M(I) = 0 \iff I \in \{\emptyset, [N_1]\}$. Since $J \neq \emptyset$ and no column of $T_1$ is identically zero ($\det M \not\equiv 0$), $\Gamma_{\mathrm{row}}(J) \neq \emptyset$ and $I_0 \neq [N_1]$. Hence $I_0 = \emptyset$; substituting $I_0 = \emptyset$ back gives $|M_1| - |J| \le -1$, contradicting $J \subseteq M_1$. Therefore $w \in \im_{\F}(Q_1^{\setminus q_1^*})$, so $v = w + \gamma Q_1[\cdot, q_1^*] \in \im_{\F}(Q_1)$.
+\end{proof}
+
+\begin{lemma}[Case II Incoming $Q$-Edge Lemma]
+\label{lem:incoming-q}
+Let $G_{\mathrm{aux}}$ be the auxiliary digraph of Section~\ref{sec:lattice} associated with a maximum independent matching $(B_Q, \Bmatch)$ and normalized constant matrix $\Qhat = \bdiag(\Chat, -\Vhat)$. Let $v_{q_1} \in \Pact$ be an active SCC satisfying $\deg_{q_1} = |E_{q_1} \cap B_T| \ge 1$. Then for every $\alpha \in E_{q_1} \cap B_Q$, there exists $u \in E_{q_1} \cap B_T$ such that $(\Chat)_{u, \alpha} \neq 0$; equivalently, column $\alpha$ of $\Chat[E_{q_1}\cap B_T,\, E_{q_1}\cap B_Q]$ is nonzero.
+\end{lemma}
+
+\begin{proof}
+Since $|E_{q_1} \cap B_T| = \deg_{q_1} \ge 1$, pick any $b \in E_{q_1} \cap B_T$. Because $b \in B_T$ and $\alpha \in B_Q$, $b \neq \alpha$. By strong connectivity of the SCC $v_{q_1}$, there exists a directed path in $G_{\mathrm{aux}}$ from $b$ to $\alpha$ whose vertices all lie in $v_{q_1}$. Let $u \to \alpha$ be the last edge on the initial segment of this path entering $\alpha$ for the first time (so $u \in v_{q_1}$ and $u \neq \alpha$). Every $T$-edge in $G_{\mathrm{aux}}$ has its head in $B_T$ (edges incident to $\alpha \in B_Q$ via $T$ are strictly outgoing from $\alpha$, never incoming). Since $\alpha \in B_Q$, the incoming edge $u \to \alpha$ must be a $Q$-edge: $u \in v_{q_1} \cap B_T$ and $(\Qhat)_{u,\alpha} \neq 0$. Finally, because $\Qhat = \bdiag(\Chat, -\Vhat)$ and $\alpha \in E$, we must have $u \in E \cap v_{q_1} \cap B_T = E_{q_1} \cap B_T$ and $(\Chat)_{u,\alpha} = (\Qhat)_{u,\alpha} \neq 0$.
+\end{proof}
+
+\begin{theorem}[Exact Symbolic Structural Flux Sensitivity and Structural Flux ACR]
+\label{thm:flux}
+Assume $N$ is structurally regular. For every reaction $\sigma \in E$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{(Flux-to-Reaction)} For every reaction $\rho \in E_b$ ($v_b \in \Pact$),
+  \begin{equation}
+    \Fmat(r)_{\sigma, \rho} \not\equiv 0 \text{ in } \K(r) \iff \sigma \in \supp\!\Bigl((\ker S)_{\supp E(\gamma(\downarrow v_b))}\Bigr).
+    \label{eq:thm6a}
+  \end{equation}
+  \item \textbf{(Structural Flux ACR)}
+  \begin{equation}
+    \Fmat(r)[\sigma, \calD] \equiv 0 \text{ in } \K(r)^{1\times d} \iff \sigma \notin \supp\!\Bigl((\ker S)_{\supp E(\gcons)}\Bigr).
+    \label{eq:thm6b}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any downset $U_{\mathrm{act}} \subseteq \Pact$ with $\gamma(U_{\mathrm{act}}) = (M', E')$, upper block-triangularity of $\Lhat$ implies that every $\Chat$-column in $U_{\mathrm{act}}$ has support inside $E'$; since $\sum_{v_c \in U_{\mathrm{act}}} k_c = |E'| - \rank S[M, E'] = \dim((\ker S)_{\supp E'})$, the $\Chat$-columns in $K(U_{\mathrm{act}})$ form a basis of $(\ker S)_{\supp E'}$.
+
+\paragraph{Unified Sufficiency Claim.}
+Fix any active block $v_b \in \Pact$ and \emph{either} (for Part~(1)) a reaction row $r^* = \rho \in E_b$, \emph{or} (for Part~(2), when $v_b \in \PD$) a species-scaling row $r^* = m_{j_0} \in v_b \cap \Mrow \cap B_T$. We prove that whenever $\sigma \in \supp((\ker S)_{\supp E(\gamma(L_b))})$ ($L_b := \downarrow v_b$), entry $r^*$ of the row vector $(C\Luniv^{-1}[\calK,\cdot])_\sigma$ is not identically zero ($\not\equiv 0$) in $\K(r,\lambda)$.
+
+Fix a maximum independent matching $(B_Q, \Bmatch)$ and the unmodified reference basis $\Qhat := Q Q[B_Q,\cdot]^{-1} = \bdiag(\Chat, -\Vhat)$, so $\Lhat := [T \mid \Qhat]$ satisfies \textup{(CCF1)}--\textup{(CCF5)} by Lemma~\ref{lem:ccf-verify}(1). Let $\{v_{q_1},\dots,v_{q_t}\}$ be all minimal elements (pairwise incomparable, all $\preLM v_b$) of
+\[
+  \calQ_\sigma := \bigl\{v_c \in L_b : \exists\, c \in (\ker S)_{\supp E(\gamma(\downarrow v_c))},\; c_\sigma \neq 0\bigr\}.
+\]
+Construct an admissible block-upper-triangular transformation $P_C = P_1 P_2 \in \GL_K(\K)$ on $\Chat$ (setting $P_Q := \bdiag(P_C, I_s)$, $\bar{C} := \Chat P_C$, and $\Lbar := [T \mid \Qhat P_Q]$):
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{(Block-diagonal step $P_1$)} Within each minimal block $v_{q_i}$ ($i=1,\dots,t$), apply an invertible matrix $G_{q_i} \in \GL_{k_{q_i}}(\K)$ to $K(v_{q_i})$ so that exactly one column $q_i^*$ satisfies $(c^{(1)}_{q_i^*})_\sigma = 1$ and all other columns in $K(v_{q_i})$ have zero $\sigma$-entry; leave all other blocks unchanged ($I$). Let $C^{(1)} := \Chat P_1$ and $\mathbf{L}^{(1)} := [T \mid \Qhat\bdiag(P_1, I_s)]$.
+  \item \emph{(Strict-upper elimination step $P_2 = I - N$)} For each block $u \in L_b$ strictly above at least one minimal block, choose one $v_{q_i} \precLM u$ and subtract $(c^{(1)}_q)_\sigma c^{(1)}_{q_i^*}$ from each $q \in K(u)$. Because $\{v_{q_1},\dots,v_{q_t}\}$ are pairwise incomparable, $N$ has nonzero entries only in rows $\{q_1^*,\dots,q_t^*\}$ and columns in $L_b \setminus \{v_{q_1},\dots,v_{q_t}\}$, whence $N^2 = 0$ and $P_2^{-1} = I + N$.
+\end{enumerate}
+By Lemma~\ref{lem:ccf-verify}(2), both $\mathbf{L}^{(1)}$ and $\Lbar$ satisfy \textup{(CCF1)}--\textup{(CCF5)}, so~(M5) applies to $\Lhat$, $\mathbf{L}^{(1)}$, and $\Lbar$. By Lemma~\ref{lem:ccf-verify}(3) and~(M5) applied to $\Lbar$ (which yields $(\Lbar^{-1})_{q, r^*} \equiv 0$ for all $q \notin K(L_b)$), we obtain in $\K(r,\lambda)$:
+\begin{equation}
+  \bigl(C\Luniv^{-1}[\calK, r^*]\bigr)_\sigma = \bigl(\bar{C}\Lbar^{-1}[\calK_{\mathrm{bar}}, r^*]\bigr)_\sigma = \sum_{i=1}^t (\Lbar^{-1})_{q_i^*, r^*}.
+  \label{eq:flux-sum}
+\end{equation}
+We show~\eqref{eq:flux-sum} is not identically zero in $\K(r,\lambda)$ across three exhaustive cases:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Case 0 ($v_{q_1} = v_b$):} By pairwise incomparability, $t = 1$. Since $v_{q_1} = v_b$ and $r^* \in v_b$, Lemma~\ref{lem:ccf-verify}(2) and~(M5) applied to $\Lbar$ give $(\Lbar^{-1})_{q_1^*, r^*} \not\equiv 0$.
+
+  \item \textbf{Case I ($v_{q_1} \precLM v_b$ and $\deg_{q_1} = 0$, pure-cycle block):} Because $v_{q_1} \not\succeq_{\mathrm{LM}} v_{q_i}$ for all $i \neq 1$, block $v_{q_1}$ does not lie in the interval $[v_{q_i}, v_b]$; hence no indeterminate from rows of $E_{q_1}$ appears in $(\Lbar^{-1})_{q_i^*, r^*}$ for any $i \neq 1$. In $\Lhat$, $v_{q_1} \subseteq E \cap B_Q$ has $\Lhat[v_{q_1}, K(v_{q_1})] = I_{k_{q_1}}$ and $\Lhat[v_{q_1}, K(u)] = 0$ for all $u \succ_{\mathrm{LM}} v_{q_1}$; thus the coupling vector from $r^* \in v_b \succ_{\mathrm{LM}} v_{q_1}$ is purely symbolic:
+  \[
+    v_{\mathrm{hat}} := R[E_{q_1}, M_{\succ v_{q_1}}]\, (\Lhat^{-1})[M_{\succ v_{q_1}}, r^*] = -(\Lhat^{-1})[K(v_{q_1}), r^*].
+  \]
+  From $\Lbar^{-1} = \diag(I_m, (I+N)P_1^{-1}, I_s)\Lhat^{-1}$, the row-$q_1^*$ coordinate satisfies
+  \[
+    (\Lbar^{-1})_{q_1^*, r^*} = ((\mathbf{L}^{(1)})^{-1})_{q_1^*, r^*} + \alpha = -\bigl(G_{q_1}^{-1} v_{\mathrm{hat}}\bigr)_{q_1^*} + \alpha,
+  \]
+  where $\alpha := \sum_{u \succ v_{q_1}} N[q_1^*, u]\, ((\mathbf{L}^{(1)})^{-1})[u, r^*]$ depends only on blocks strictly above $v_{q_1}$ (degree $0$ in $R[E_{q_1}, M_{\succ v_{q_1}}]$). By Lemma~\ref{lem:ccf-verify}(2) and~(M5) applied to $\mathbf{L}^{(1)}$, $-(G_{q_1}^{-1} v_{\mathrm{hat}})_{q_1^*} = ((\mathbf{L}^{(1)})^{-1})_{q_1^*, r^*} \not\equiv 0$, and since $r^* \in v_b \succ_{\mathrm{LM}} v_{q_1}$, $(\Lhat^{-1})[M_{\succ v_{q_1}}, r^*]$ is independent of $R[E_{q_1}, M_{\succ v_{q_1}}]$. Therefore $-(G_{q_1}^{-1} v_{\mathrm{hat}})_{q_1^*}$ is nonzero and strictly homogeneous of degree $1$ in the fresh indeterminates $R[E_{q_1}, M_{\succ v_{q_1}}]$, while $\alpha$ and every $(\Lbar^{-1})_{q_i^*, r^*}$ ($i \neq 1$) have degree $0$ in those indeterminates. Hence~\eqref{eq:flux-sum} is not identically zero.
+
+  \item \textbf{Case II ($v_{q_1} \precLM v_b$ and $\deg_{q_1} \ge 1$):} Let $z_1$ denote the diagonal indeterminates of block $v_{q_1}$ (entries of $R[E_{q_1}, M_{q_1}]$ and $\Lambda[\Mrow{}_{,q_1}, M_{q_1}]$), and let $\F := \K(\text{all indeterminates outside } z_1)$. Because $v_{q_1} \notin [v_{q_i}, v_b]$ for all $i \neq 1$, every $(\Lbar^{-1})_{q_i^*, r^*}$ ($i \neq 1$) lies in $\F$ (independent of $z_1$). For $i = 1$, upper block-triangular inversion gives
+  \[
+    (\Lbar^{-1})_{q_1^*, r^*} = -\frac{\bigl(\adj(\Lbar_{v_{q_1}}(z_1))\, v_{\mathrm{new}}\bigr)_{q_1^*}}{\det \Lbar_{v_{q_1}}(z_1)},
+  \]
+  where $v_{\mathrm{new}} := \sum_{u \succ v_{q_1}} \Lbar[v_{q_1}, u]\, (\Lbar^{-1})[u, r^*] = -\Lbar_{v_{q_1}}(\Lbar^{-1})[v_{q_1}, r^*] \in \F^{N_1}$ has no $z_1$-dependence. Using $\Lbar^{-1} = \diag(I_m, (I+N)P_1^{-1}, I_s)\Lhat^{-1}$, we have $(\Lbar^{-1})[v_{q_1}, r^*] = \diag(I, G_{q_1}^{-1}, I)(\Lhat^{-1})[v_{q_1}, r^*] - \alpha\, e_{q_1^*}$ for some $\alpha \in \F$ (since row $q_1^*$ is the sole row of $v_{q_1}$ with nonzero entries in $N$); left-multiplying by $-\Lbar_{v_{q_1}} = -\Lhat[v_{q_1}, v_{q_1}]\diag(I, G_{q_1}, I)$ yields
+  \[
+    v_{\mathrm{new}} = v_{\mathrm{hat}} + \alpha \cdot \Lbar_{v_{q_1}}[\cdot, q_1^*], \qquad
+    v_{\mathrm{hat}} := \sum_{u \succ v_{q_1}} \Lhat[v_{q_1}, u]\, (\Lhat^{-1})[u, r^*] \in \F^{N_1}.
+  \]
+  By~(M4) (since $\Lbar_{v_{q_1}}(z_1)$ is an LM-irreducible CCF diagonal block with $|M_{q_1}| \ge \deg_{q_1} \ge 1$), $\det \Lbar_{v_{q_1}}(z_1)$ is irreducible in $\F[z_1]$ of positive total $z_1$-degree $|M_{q_1}| \ge 1$. Suppose for contradiction that $\det \Lbar_{v_{q_1}}(z_1)$ divides $(\adj(\Lbar_{v_{q_1}}(z_1))\, v_{\mathrm{new}})_{q_1^*}$ in $\F[z_1]$. By Lemma~\ref{lem:cofactor-pole}, $v_{\mathrm{new}} \in \im_{\F}(\bar{Q}_{v_{q_1}})$. Because $\bar{Q}_{v_{q_1}} = \Qhat[v_{q_1}, Q(v_{q_1})]\diag(G_{q_1}, I)$ has the exact same column space as $\Qhat[v_{q_1}, Q(v_{q_1})]$, and $\Lbar_{v_{q_1}}[\cdot, q_1^*] \in \im_{\F}(\bar{Q}_{v_{q_1}})$, we obtain
+  \[
+    v_{\mathrm{hat}} = \Qhat[v_{q_1}, Q(v_{q_1})]\, \beta \qquad \text{for some } \beta = (\beta_E, \beta_M) \in \F^{|Q(v_{q_1})|}.
+  \]
+  Restrict this identity in the unmodified $\Qhat$-basis (where $\Qhat[v_{q_1}\cap B_Q, Q(v_{q_1})] = I$ and $\Qhat[v_{q_1}\cap B_Q, Q_{\succ v_{q_1}}] = 0$):
+  \begin{enumerate}[label=\roman*.]
+    \item On rows $\Mrow{}_{,q_1} \cap B_Q$: every active $m_j \in \Mrow{}_{,q_1}$ has its sole $T$-entry $\lambda_j$ in column $j \in M_{q_1}$ (not in $M_{\succ v_{q_1}}$), so $\Lhat[\Mrow{}_{,q_1}\cap B_Q, u] = 0$ for all $u \succ_{\mathrm{LM}} v_{q_1}$. Hence $v_{\mathrm{hat}}[\Mrow{}_{,q_1}\cap B_Q] \equiv 0$, forcing $\beta_M \equiv 0$.
+    \item On rows $E_{q_1} \cap B_Q$: $v_{\mathrm{hat}}[E_{q_1}\cap B_Q] = R[E_{q_1}\cap B_Q, M_{\succ v_{q_1}}]\, (\Lhat^{-1})[M_{\succ v_{q_1}}, r^*]$, forcing for every $\alpha \in E_{q_1} \cap B_Q$:
+    \[
+      \beta_\alpha = \sum_{\substack{j \in M_{\succ v_{q_1}} \\ (\alpha, j) \in \calI}} r_{\alpha j}\, (\Lhat^{-1})_{j, r^*}.
+    \]
+    \item On rows $E_{q_1} \cap B_T$: since $\beta_M \equiv 0$ and $\Qhat = \bdiag(\Chat, -\Vhat)$, restricting to $E_{q_1} \cap B_T$ yields
+    \[
+      v_{\mathrm{hat}}[E_{q_1}\cap B_T] = \Chat[E_{q_1}\cap B_T,\, E_{q_1}\cap B_Q]\, \beta_E.
+    \]
+    Fix any $\alpha \in E_{q_1} \cap B_Q$. By Lemma~\ref{lem:incoming-q}, there exists $u \in E_{q_1} \cap B_T$ such that $(\Chat)_{u,\alpha} \in \K^\times$ is nonzero. Writing out row $u$ gives
+    \[
+      v_{\mathrm{hat}}[u] = (\Chat)_{u,\alpha} \sum_{\substack{j \in M_{\succ v_{q_1}} \\ (\alpha, j) \in \calI}} r_{\alpha j}\, (\Lhat^{-1})_{j, r^*} \;+\; \sum_{\alpha' \in (E_{q_1}\cap B_Q)\setminus\{\alpha\}} (\Chat)_{u,\alpha'}\, \beta_{\alpha'}.
+    \]
+    Let $\F_{\setminus\alpha} \subsetneq \F$ be the subfield generated by all indeterminates in $\F$ except $\{r_{\alpha j} : j \in M_{\succ v_{q_1}},\, (\alpha, j) \in \calI\}$. Because $u \in E_{q_1}\cap B_T$ is disjoint from row $\alpha \in E_{q_1}\cap B_Q$, because $(\Lhat^{-1})[u', r^*]$ for $u' \succ_{\mathrm{LM}} v_{q_1}$ depends exclusively on blocks strictly above $v_{q_1}$, and because each $\beta_{\alpha'}$ ($\alpha'\neq\alpha$) involves only indeterminates from row $\alpha'\neq\alpha$, all quantities $v_{\mathrm{hat}}[u]$, $(\Lhat^{-1})_{j,r^*}$ ($j\in M_{\succ v_{q_1}}$), and $\beta_{\alpha'}$ ($\alpha'\neq\alpha$) lie in $\F_{\setminus\alpha}$. Since $\{r_{\alpha j} : j \in M_{\succ v_{q_1}}, (\alpha,j)\in\calI\}$ are algebraically independent over $\F_{\setminus\alpha}$ and $(\Chat)_{u,\alpha}\neq 0$, equating coefficients of each $r_{\alpha j}$ gives $(\Lhat^{-1})_{j,r^*} = 0$ for all such $j$, hence $\beta_\alpha \equiv 0$. Since $\alpha$ was arbitrary, $\beta_E \equiv 0$, so $\beta \equiv 0$ and $v_{\mathrm{hat}} = \Qhat[v_{q_1}, Q(v_{q_1})]\beta \equiv 0$. Thus $(\Lhat^{-1})[v_{q_1}, r^*] = -(\Lhat[v_{q_1}, v_{q_1}])^{-1} v_{\mathrm{hat}} \equiv 0$, contradicting Lemma~\ref{lem:ccf-verify}(1) and~(M5) applied to $\Lhat$ (since $v_{q_1} \precLM v_b$ and $r^*\in v_b$).
+  \end{enumerate}
+  Therefore $\det \Lbar_{v_{q_1}}(z_1)$ strictly divides the reduced denominator of $(\Lbar^{-1})_{q_1^*, r^*}$ in $\F(z_1)$, while every $(\Lbar^{-1})_{q_i^*, r^*}$ ($i \neq 1$) lies in $\F$. Hence~\eqref{eq:flux-sum} has a non-cancellable pole along $\det\Lbar_{v_{q_1}}(z_1) = 0$ and is not identically zero in $\K(r,\lambda)$.
+\end{itemize}
+
+\paragraph{Completion of Parts (1) and (2).}
+For Part~(1), necessity follows from upper block-triangularity of $\Lhat$~(M5), Lemma~\ref{lem:ccf-verify}(3) ($C\Luniv^{-1}[\calK,\rho] = \Chat\Lhat^{-1}[\calK_{\mathrm{hat}},\rho]$), and $(\ker S)_{\supp E(\gamma(L_b))} = \spann K(L_b)$; sufficiency follows from the Unified Sufficiency Claim with $r^* = \rho \in E_b$, Theorem~\ref{thm:lifting}(2), and $\Phi^{-1}$. For Part~(2), ($\Leftarrow$) follows directly from the remark at the end of Theorem~\ref{thm:species-acr}'s proof ($\Lhat^{-1}[q,\Mrow] \equiv 0$ for every $q \in K(v_c)$ with $v_c \notin \gcons$) together with Lemma~\ref{lem:ccf-verify}(3), which forces $\tilde{\Fmat}[\cdot,\calD] = \Chat\Lhat^{-1}[\calK_{\mathrm{hat}},\Mrow]\DR \in \spann K(\gcons) = (\ker S)_{\supp E(\gcons)}$. For ($\Rightarrow$) (contrapositive), if $\sigma \in \supp((\ker S)_{\supp E(\gcons)})$, pick $v_b \in \PD$ with $\sigma \in \supp((\ker S)_{\supp E(\gamma(\downarrow v_b))})$ and $r^* = m_{j_0} \in v_b \cap \Mrow \cap B_T$. By the Unified Sufficiency Claim, entry $m_{j_0}$ of $z_\sigma^\top := (C\Luniv^{-1}[\calK,\Mrow])_\sigma$ is not identically zero in $\K(r,\lambda)$. By Theorem~\ref{thm:lifting}(2), $z_\sigma^\top V = 0$ and $z_\sigma^\top \DR = \tilde{\Fmat}[\sigma,\calD]$; invertibility of $[V \;\; \DR]$ forces $\tilde{\Fmat}[\sigma,\calD] \not\equiv 0$, hence $\Fmat(r)[\sigma,\calD] \not\equiv 0$.
+\end{proof}
+
+\subsection{Bridge to Concrete ODE Dynamics and Strict Three-Layer Separation}
+\label{sec:ode-bridge}
+
+Consider an autonomous ODE system $\dot{x} = S\, r(x, k)$ on $\R_{>0}^m$ with conservation laws $Dx(t) = Dx(0) = \ell \in \R^d$, where each rate law $r_\rho(x, k)$ is $C^1$ and respects the dependency sparsity pattern $\calI$ ($\partial r_\rho / \partial x_j \equiv 0$ for $(\rho,j) \notin \calI$).
+
+\begin{proposition}[Dynamical Bridge and Three-Layer Separation]
+\label{prop:ode-bridge}
+Assume:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{(Positive Steady State)} There exists $x^* \in \R_{>0}^m$ with $S\,r(x^*, k^*) = 0$ and $Dx^* = \ell^*$.
+  \item \textbf{(Reduced Nondegeneracy)} The evaluated augmented Jacobian $\Jaug(R^*)$ at $R^* := \frac{\partial r}{\partial x}(x^*, k^*)$ is nonsingular. (Note: nonsingularity excludes zero eigenvalues on $x^* + \im S$ and suffices for the Implicit Function Theorem without requiring hyperbolicity.)
+  \item \textbf{(Targeted Rate Perturbation)} Parameter $k_\rho$ enters only reaction $\rho$ with $\partial r_\rho(x^*, k^*)/\partial k_\rho \neq 0$.
+\end{enumerate}
+Then by the Implicit Function Theorem, there exists a unique local $C^1$ steady-state branch $(\bar{x}(k,\ell), \bar{r}(k,\ell))$ passing through $(x^*, r(x^*,k^*))$, whose exact differential sensitivities are given by
+\begin{align}
+  \frac{\partial \bar{x}}{\partial k_\rho} &= -\Amat(R^*)^{-1}[M, \rho]\,\frac{\partial r_\rho}{\partial k_\rho}, &
+  \frac{\partial \bar{r}}{\partial k_\rho} &= +C\,\Amat(R^*)^{-1}[\calK, \rho]\,\frac{\partial r_\rho}{\partial k_\rho}, \label{eq:ode-dk}\\
+  \frac{\partial \bar{x}}{\partial \ell} &= +\Amat(R^*)^{-1}[M, \calD], &
+  \frac{\partial \bar{r}}{\partial \ell} &= R^*\Amat(R^*)^{-1}[M, \calD] = -C\,\Amat(R^*)^{-1}[\calK, \calD]. \label{eq:ode-dell}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Differentiating $S\,r(\bar{x}(k,\ell), k) = 0$ yields $R^*\frac{\partial\bar{x}}{\partial k_\rho} + e_\rho\frac{\partial r_\rho}{\partial k_\rho} \in \ker S = \im C$ and $R^*\frac{\partial\bar{x}}{\partial\ell} \in \ker S = \im C$, while differentiating $D\bar{x} = \ell$ gives $D\frac{\partial\bar{x}}{\partial k_\rho} = 0$ and $D\frac{\partial\bar{x}}{\partial\ell} = I_d$. Thus
+\[
+  \Amat(R^*)\begin{pmatrix} \partial\bar{x}/\partial k_\rho \\ \xi_k \end{pmatrix} = \begin{pmatrix} -e_\rho\,\partial r_\rho/\partial k_\rho \\ 0 \end{pmatrix}, \qquad
+  \Amat(R^*)\begin{pmatrix} \partial\bar{x}/\partial \ell \\ \xi_\ell \end{pmatrix} = \begin{pmatrix} 0 \\ I_d \end{pmatrix},
+\]
+with $\frac{\partial\bar{r}}{\partial k_\rho} = R^*\frac{\partial\bar{x}}{\partial k_\rho} + e_\rho\frac{\partial r_\rho}{\partial k_\rho} = -C\xi_k = +C\Amat(R^*)^{-1}[\calK,\rho]\frac{\partial r_\rho}{\partial k_\rho}$, and $\frac{\partial\bar{r}}{\partial\ell} = R^*\frac{\partial\bar{x}}{\partial\ell} = -C\xi_\ell = -C\Amat(R^*)^{-1}[\calK,\calD]$ (directly reflecting the top-right identity $R^*\Amat^{-1}[M,\calD] + C\Amat^{-1}[\calK,\calD] = 0$ of $\Amat\Amat^{-1} = I_{n+d}$).
+\end{proof}
+
+\begin{remark}[Sign Regression \texttt{R5}]
+\label{rem:R5}
+On the elementary reversible switch $X \xrightleftharpoons[k_2]{k_1} Y$ with mass-action rates $r_1 = k_1 X$, $r_2 = k_2 Y$ and conservation law $X + Y = \ell$, the steady state is $\bar{X} = \frac{k_2\ell}{k_1+k_2}$, $\bar{Y} = \frac{k_1\ell}{k_1+k_2}$, $\bar{r}_1 = \bar{r}_2 = \frac{k_1 k_2 \ell}{k_1+k_2}$. Here $C = \binom{1}{1}$ gives $C\Amat^{-1}[\calK,\calD] = -\frac{k_1 k_2}{k_1+k_2}\binom{1}{1}$, confirming the minus sign in~\eqref{eq:ode-dell}: $\frac{\partial\bar{r}}{\partial\ell} = -C\Amat^{-1}[\calK,\calD] = +\frac{k_1 k_2}{k_1+k_2}\binom{1}{1} > 0$, whereas $\frac{\partial\bar{r}}{\partial k_1} = +C\Amat^{-1}[\calK, 1]\bar{X} = +\frac{\ell k_2^2}{(k_1+k_2)^2}\binom{1}{1} > 0$.
+\end{remark}
+
+Proposition~\ref{prop:ode-bridge} enforces a \textbf{strict three-layer separation} between symbolic topology and concrete dynamics:
+\begin{enumerate}[label=\textbf{Layer \arabic*.},leftmargin=4.2em]
+  \item \textbf{Unconditional Structural Zeros:} Every zero entry certified by Theorems~\ref{thm:species-rxn}, \ref{thm:species-acr}, and~\ref{thm:flux} vanishes identically at \emph{every} reduced-nondegenerate positive steady state of \emph{every} compatible $C^1$ kinetics.
+  \item \textbf{Generic Nonzeros (Zariski-Open):} Every nonzero entry in Theorems~\ref{thm:species-rxn}--\ref{thm:flux} is nonzero on a Zariski-open dense subset of reactivity realizations $R^*$.
+  \item \textbf{Concrete Kinetic Specialization and Global Branches:} Specific rate-law correlations (such as mass-action), boundary parameter degeneracies, or lack of positive steady-state flux can introduce additional cancellations or preclude interior equilibria, as illustrated by the next two boundary examples. Moreover, Theorem~\ref{thm:species-acr} certifies \emph{local/infinitesimal} s-ACR along a smooth nondegenerate branch; global invariance across disconnected steady-state branches requires separate uniqueness arguments.
+\end{enumerate}
+
+\begin{example}[Shinar--Feinberg Deficiency-1 Algebraic ACR \texttt{R4}~\cite{shinar2010structural}]
+\label{ex:shinar-feinberg}
+Consider $A + B \xrightarrow{k_1} 2B$, $B \xrightarrow{k_2} A$ ($m=2, n=2, s=1, d=1$, $A + B = \ell$) with mass-action reactivity pattern $R = \begin{psmallmatrix} r_{1A} & r_{1B} \\ 0 & r_{2B} \end{psmallmatrix}$. For generic independent $R$, $\Luniv(N)$ is a single active block ($d_0 = 1$), so Theorem~\ref{thm:species-acr} gives zero structural s-ACR species. Under mass-action specialization ($r_1 = k_1 AB, r_2 = k_2 B$), however, steady-state equality $k_1 A^* = k_2$ forces the algebraic correlation $R_{1B}^* = k_1 A^* = k_2 = R_{2B}^*$, yielding $\partial \bar{A}/\partial\ell = 0$ and $\partial \bar{B}/\partial\ell = 1$. Thus $\text{Structural s-ACR} \subsetneq \text{Algebraic ACR}$.
+\end{example}
+
+\begin{example}[Signed-Kernel Positive-Flux Obstruction \texttt{R2}]
+\label{ex:signed-kernel}
+For $\emptyset \xrightarrow{r_1} X$, $\emptyset \xrightarrow{r_2} X$ ($S = [1, 1]$), $\ker S = \spann\{(1, -1)^\top\}$ has full algebraic support $\supp(\ker S) = \{1, 2\}$, yet admits no strictly positive steady-state flux vector ($\supp_+(\ker S) = \emptyset$), certified over $\Q$ by the Farkas witness $y = [1]^\top$ satisfying $y^\top S = [1, 1] > 0$. Consequently, in real BioModels analysis (Section~\ref{sec:experiments}), every structural s-ACR candidate must be filtered against the exact-$\Q$ positive flux cone $\supp_+(\ker S) := \{\rho \in E : \exists\, v \in \Q_{\ge 0}^n,\, Sv = 0,\, v_\rho > 0\}$.
+\end{example}
+
+% ============================================================================
+\section{Structural Regularity, Singularity Certificates, and Deterministic Algorithm}
+\label{sec:regularity}
+% ============================================================================
+
+Unlike randomized numerical approaches that can only report ill-conditioning when $\det\Amat(r) \equiv 0$, the universal lifting $\Luniv(N)$ yields an exact deterministic regularity criterion together with a combinatorial negative-surplus certificate explaining \emph{why} any structurally singular network fails to be regular.
+
+\begin{theorem}[Structural Regularity Criterion and Negative-Surplus Singularity Certificate]
+\label{thm:regularity}
+For any chemical reaction network $N = (M, E)$, the following statements are equivalent:
+\begin{enumerate}[label=(\arabic*)]
+  \item $N$ is structurally regular ($\det\Jaug(r) \not\equiv 0$ in $\K[r]$).
+  \item $\Luniv(N)$ admits an independent matching of size $n+m$ (equivalently, $\min_{I\subseteq E\sqcup\Mrow}\varphi_{\Luniv}(I) = 0$).
+  \item $\lambda(M', E') \ge 0$ for every output-complete subnetwork $(M', E') \in \calOC$.
+\end{enumerate}
+Moreover, when $N$ is structurally singular with rank deficit $\nu := (n+m) - \rank_{\K(r,\lambda)}\Luniv(N) > 0$, there exists a row subset $I_{\mathrm{wit}} = I_E \sqcup I_M$ attaining $\varphi_{\Luniv}(I_{\mathrm{wit}}) = -\nu < 0$—computed deterministically upon termination of Edmonds--Murota matroid intersection~\cite[Section~4.2, Theorem~4.2.4, and Chapter~5]{murota2010matrices}—whose output-complete closure
+\begin{equation}
+  (M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) := \bigl(M \setminus (I_M \cup \inop(I_E)),\; E \setminus I_E\bigr) \in \calOC
+  \label{eq:sing-cert}
+\end{equation}
+satisfies $\lambda(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) \le -\nu < 0$.
+\end{theorem}
+
+\begin{proof}
+$(1) \iff (2)$ follows immediately from Theorem~\ref{thm:lifting}(1) and~(M1). $(2) \Rightarrow (3)$ follows from Theorem~\ref{thm:lifting}(3) because $M'\cap \inop(E\setminus E') = \emptyset$ on $\calOC$. For $(3) \Rightarrow (2)$ and validity of the certificate~\eqref{eq:sing-cert}: by~(M1) (and~\cite[Theorem~4.2.4 and Section~5.2]{murota2010matrices} for algorithmic attainment via matroid intersection), there exists $I = I_E \sqcup I_M$ with $\varphi_{\Luniv}(I) = -\nu < 0$. Define $I_M^{\mathrm{oc}} := I_M \cup \inop(I_E)$, $I^{\mathrm{oc}} := I_E \sqcup I_M^{\mathrm{oc}}$, and $\Delta := |\inop(I_E) \setminus I_M| \ge 0$. Then $(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) \in \calOC$ by construction, $\Gamma_T(I^{\mathrm{oc}}) = \Gamma_T(I)$ (since every species in $\inop(I_E)$ is already covered in $T$ by $I_E$), $\rank Q[I^{\mathrm{oc}}, \cdot] \le \rank Q[I, \cdot] + \Delta$ (adding $\Delta$ rows increases matrix rank by at most $\Delta$), and $|I^{\mathrm{oc}}| = |I| + \Delta$. Applying Theorem~\ref{thm:lifting}(3) yields
+\[
+  \lambda(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) = \varphi_{\Luniv}(I^{\mathrm{oc}})
+  \le \bigl(\rank Q[I,\cdot] + \Delta\bigr) + |\Gamma_T(I)| - (|I| + \Delta)
+  = \varphi_{\Luniv}(I) = -\nu < 0. \qedhere
+\]
+\end{proof}
+
+\subsection{Deterministic Polynomial-Time Algorithm and Complexity}
+\label{sec:algorithm}
+
+Algorithm~\ref{alg:lm-ccf} summarizes the complete deterministic pipeline computing regularity, singularity certificates, the canonical active poset $(\Pact, \preLM)$, the complete entrywise reaction-perturbation sensitivity supports ($X_E$ via Theorem~\ref{thm:species-rxn} and $F_E$ via Theorem~\ref{thm:flux}(1)), and all-conservation-law aggregate zero rows ($X_D[\cdot,\calD] \equiv 0$ via Theorem~\ref{thm:species-acr} and $F_D[\cdot,\calD] \equiv 0$ via Theorem~\ref{thm:flux}(2)), together with the sufficient physical-direction filtration of Corollary~\ref{cor:single-law}. (Entrywise column support with respect to a specific user-chosen basis $D$ requires evaluating $\Amat^{-1}[\cdot,\calD]$ for that basis directly.)
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.96\textwidth}
+\refstepcounter{alg}\label{alg:lm-ccf}
+\vspace{2pt}
+\noindent\textbf{Algorithm \thealg: Universal Column-LM CCF and Exact Certification Pipeline}
+\vspace{2pt}\hrule\vspace{4pt}
+\small
+\noindent\textbf{Input:} Stoichiometric matrix $S \in \Z^{m\times n}$ and kinetic dependency pattern $\calI \subseteq E \times M$.\\
+\textbf{Output:} Regularity status; if singular, output-complete witness $(M'_{\mathrm{wit}}, E'_{\mathrm{wit}})$ with $\lambda \le -\nu < 0$; if regular, $(\Pact, \preLM)$, Jacobian degrees $\{\deg_a\}$, complete entrywise $X_E, F_E$ supports, and all-$D$ zero-row sets (Theorems~\ref{thm:species-rxn}--\ref{thm:flux}).
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, itemsep=2pt, topsep=4pt]
+  \item Compute exact bases $C \in \K^{n\times K}$ of $\ker S$ and $V \in \K^{m\times s}$ of $\im S$ (over $\Q$ in the exact algorithm; or over dual primes $\F_{p_1}, \F_{p_2}$ for fast modular cross-checking).
+  \item Form $\Luniv(N) = [T \mid Q]$ with $Q = \bdiag(C, -V)$ and sparsity pattern of $T = \binom{R}{\Lambda_M}$.
+  \item Run Edmonds--Murota matroid intersection~\cite{oxley2006matroid,murota2010matrices} on the linear matroid of $Q$ and the transversal matroid of $T$ to find a maximum independent matching $(B_Q, \Bmatch)$ of size $r_{\max} \le n+m$.
+  \item \textbf{if} $r_{\max} < n + m$ \textbf{then} extract the reachable/unreachable partition $I_{\mathrm{wit}} = I_E \sqcup I_M$ from the final augmenting-path BFS (satisfying $\varphi_{\Luniv}(I_{\mathrm{wit}}) = -(n+m-r_{\max}) = -\nu < 0$), and \textbf{return} \textbf{SINGULAR} with certificate $(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) = (M\setminus(I_M \cup \inop(I_E)),\; E\setminus I_E)$.
+  \item Compute $\Qhat \gets Q\, Q[B_Q,\cdot]^{-1}$ and construct the auxiliary digraph $G_{\mathrm{aux}}$ on $E \sqcup \Mrow$.
+  \item Run Tarjan's algorithm on $G_{\mathrm{aux}}$ to extract SCCs $\Pall$ and the condensation DAG $(\Pall, \preLM)$.
+  \item Filter out passive $1\times 1$ blocks $\Ppass = \{\{m_j\} \subseteq \Mrow \cap B_Q : v(m_j) \neq v(r_j)\}$ to obtain $\Pact$, block invariants $(d_a, k_a, \deg_a)$, and the Hasse diagram of $(\Pact, \preLM)$.
+  \item Read off $\gcons = \bigcup_{d_b>0}\downarrow v_b$, complete entrywise supports $X_E, F_E$ (Theorems~\ref{thm:species-rxn}, \ref{thm:flux}(1)), and all-$D$ zero-row sets $M\setminus M(\gcons)$ and $E\setminus\supp((\ker S)_{\supp E(\gcons)})$ (Theorems~\ref{thm:species-acr}, \ref{thm:flux}(2)).
+  \item \emph{(Optional physical filter)} Solve exact-$\Q$ LP/Farkas certification for $\supp_+(\ker S)$ to separate positive-steady-state feasible reactions from stoichiometrically blocked drains.
+\end{enumerate}
+\vspace{2pt}
+\end{minipage}}
+\end{figure}
+
+Let $N_L := n + m$. In the arithmetic model over $\K = \Q$, computing $C, V$ takes $O(m n \min(m,n))$ field operations; augmenting-path matroid intersection performs at most $m$ augmentations, each updating the linear representation of $Q$ and running a shortest augmenting-path BFS in polynomial time~\cite{murota2010matrices,murota1989computing}; computing $\Qhat = Q Q[B_Q,\cdot]^{-1}$ takes $O(n^3)$ field operations; and Tarjan's SCC decomposition plus transitive reduction run in $O(N_L + |E(G_{\mathrm{aux}})|)$ and $O(p_{\mathrm{act}}^3)$, respectively. Importantly, because $Q = \bdiag(C, -V)$ is rational for integer $S \in \Z^{m\times n}$, the exact-$\Q$ version of Algorithm~\ref{alg:lm-ccf} is $100\%$ deterministic and free of random parameter specialization (and polynomial in bit complexity under fraction-free or rational-reconstruction linear algebra). In our Python implementation for batch benchmarking across large BioModels pathways, we execute Steps~1--8 over two distinct $30$-bit primes ($p_1 = 10^9+7$, $p_2 = 10^9+9$) and verify exact agreement across both primes; we emphasize that dual-prime agreement is a fast modular cross-check rather than a standalone proof of rational zero identities (exact rational certification requires executing over $\Q$ directly, or bounded Chinese-remainder reconstruction paired with independent verification).
+
+% ============================================================================
+\section{Computational Validation, Prior-Art Comparison, and Curated BioModels Signaling Atlas}
+\label{sec:experiments}
+% ============================================================================
+
+To corroborate the invariants, sensitivity supports, and singularity certificates predicted by Theorems~\ref{thm:lifting}--\ref{thm:regularity} and Proposition~\ref{prop:ode-bridge} beyond toy examples, we implement a three-tier verification suite: (i)~a minimal regression suite (\texttt{R1}--\texttt{R5}) and a $2{,}359$-network adversarial stress test; (ii)~a $12$-pathway curated BioModels SBML atlas with exact-$\Q$ LP/Farkas positive-flux feasibility certificates and a dual-prime ($\F_{p_1}\times\F_{p_2}$), basis-aligned four-matrix comparison against a Python/LAPACK reimplementation of the \texttt{RPAFinder} core routine~\cite{hirono2025rethinking}; and (iii)~strict SBML ODE steady-state verification with pre-specified CCF zero-set assertions (plus a Layer-3 finite-horizon diagnostic on PD-1/TCR). All scripts, the standalone CLI tool, curated SBML XMLs, and SHA-256 manifests are archived in the accompanying release repository and pass isolated clean-room verification.
+
+\subsection{Minimal Regression Suite and 2,359-Network Adversarial Stress Audit}
+\label{sec:stress-audit}
+
+Every fundamental boundary mechanism is guarded by an automated regression check:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{R1} (Remark~\ref{rem:R1}): $\emptyset \to X \to \emptyset$ ($S=[1,-1]$), verifying $\lambda(\emptyset,\emptyset)=0$, $\lambda(M,E)=0$, and $\lambda(\emptyset,E)=+1$ under both~\eqref{eq:lambda-rank} and~\eqref{eq:lambda-dim}.
+  \item \texttt{R2} (Example~\ref{ex:signed-kernel}): $S=[1,1]$, verifying $\supp(\ker S)=\{1,2\}$ vs.\ exact-$\Q$ $\supp_+(\ker S)=\emptyset$ with exact rational Farkas witness $y=[1]^\top$.
+  \item \texttt{R3} (Example~\ref{ex:open-mm}): classic open Michaelis--Menten ($m=4,n=5,d=1$), verifying $p_{\mathrm{act}}=6$, $|\calB(N)|=13$, $4$ duplicate-$E'$ pairs, s-ACR $\{P, ES\}$, and exact-$\Q$ $\supp_+(\ker S) = 5/5$.
+  \item \texttt{R4} (Example~\ref{ex:shinar-feinberg}): Shinar--Feinberg deficiency-$1$ network, confirming $\text{Structural s-ACR} = \emptyset \subsetneq \{A\} = \text{Algebraic ACR}$.
+  \item \texttt{R5} (Remark~\ref{rem:R5}): $X \xrightleftharpoons[k_2]{k_1} Y$, symbolically verifying both Proposition~\ref{prop:ode-bridge} signs: $\partial\bar{r}/\partial\ell = -C\Amat^{-1}[\calK,\calD]$ and $\partial\bar{r}/\partial k_1 = +C\Amat^{-1}[\calK,1]\bar{X}$.
+\end{itemize}
+
+Beyond \texttt{R1}--\texttt{R5}, our adversarial generator (\texttt{sprint1\_adversarial\_audit.py}, fixed PRNG seed \texttt{2026120618}) synthesizes $2{,}359$ structurally diverse CRNs spanning $d \in [0, 8]$, $m \in [2, 12]$, $n \in [2, 18]$, including random stoichiometric topologies, multi-pool coupled cascades, reversible and irreversible cycles, pure-conservation and pure-cycle blocks, and intentionally rank-deficient singular networks ($1{,}912$ regular and $447$ singular). Across all $2{,}359$ networks, $12$ independent invariant assertions—covering the passive-row dichotomy, $\sum_a d_a = d$, exact enumeration of $\calB(N)$ vs.\ $\Downsets(\Pact,\preLM)$ (Theorem~\ref{thm:lattice}), exact poset isomorphism, fixed-seed modular $\Amat^{-1}$ Schwartz--Zippel~\cite{schwartz1980fast} cross-checks (seeds \texttt{314159 + 997t}) of Theorems~\ref{thm:species-rxn}, \ref{thm:species-acr}, \ref{thm:flux}(1), and~\ref{thm:flux}(2), false/missed singularity detection, witness validity $\lambda(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) \le -\nu < 0$, and nonnegativity $\lambda \ge 0$ on $\calOC$ for regular nets (Theorem~\ref{thm:regularity})—recorded \textbf{$0$ failures out of $2{,}359$ networks}.
+
+\subsection{Curated BioModels Signaling Atlas and \texorpdfstring{$d=0$}{d=0} Parity Benchmark}
+\label{sec:atlas}
+
+We next apply Algorithm~\ref{alg:lm-ccf} to $12$ curated biochemical signaling models retrieved directly from the BioModels repository, spanning $m \in [13, 94]$, $n \in [22, 216]$, and $d \in [0, 18]$ (Table~\ref{tab:atlas}). Our SBML L2/L3 parser covers the standard mass-action/modifier reaction-network subset: it strictly enforces integer stoichiometry (raising an error on fractional stoichiometries), rejects \texttt{rateRule}, \texttt{algebraicRule}, and \texttt{event} constructs in the ODE compiler, handles SBML Level~2 default \texttt{reversible="true"} via a MathML binary-subtraction heuristic (splitting a reversible reaction into forward/reverse steps iff its kinetic law contains a binary minus), and recursively expands \texttt{<assignmentRule>} kinetic dependencies (e.g., composite active kinase variables such as \texttt{LCKactive} in \texttt{BIOMD0000000724}) into their underlying dynamic species. For every model, we also compute exact-$\Q$ primal positive-flux certificates $v \in \Q_{\ge 0}^n$ ($Sv = 0$ identically) and exact-$\Q$ dual Farkas certificates $y \in \Q^m$ ($y^\top S \ge 0$, $(y^\top S)_\rho > 0$ identically) for every reaction outside $\supp_+(\ker S)$, eliminating floating-point LP trust entirely. Note that $\supp_+(\ker S) = E$ is a necessary stoichiometric feasibility condition (existence of a positive flux vector in $\ker S$), not a proof that a concrete parameterized ODE admits an interior positive steady state.
+
+\begin{table}[t]
+\centering
+\caption{Universal LM-CCF decomposition across $12$ curated BioModels signaling pathways (plus two Theorem~\ref{thm:regularity} sink-pruned variants marked $*$). $\supp_+$ denotes the exact-$\Q$ certified positive steady-state flux support; $\text{s-ACR}_+$ counts species in $M\setminus M(\gcons)$ participating in $\supp_+$ (for $d > 0$); $f\text{-sACR}$ counts active flux-ACR reactions in $\supp(\ker S)$ (vacuous for $d = 0$, marked ---).}
+\label{tab:atlas}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrcrrr@{}}
+\toprule
+\textbf{BioModels ID} & \textbf{Pathway / Reference} & $m$ & $n$ & $s$ & $d$ & $K$ & \textbf{Status} & $p_{\mathrm{act}}$ & \textbf{Hasse} & $\supp_+/n$ & $\text{s-ACR}_+ / f$ \\
+\midrule
+\texttt{BIOMD0000000009} & MAPK cascade~\cite{huang1996ultrasensitivity} & 22 & 30 & 15 & 7 & 15 & Reg & 1 & 0 & 30/30 & 0 / 0 \\
+\texttt{BIOMD0000000019} & EGFR--MAPK (raw)~\cite{schoeberl2002computational} & 93 & 216 & 81 & 12 & 135 & Sing ($\nu\!=\!3$) & --- & --- & 212/216 & --- \\
+\texttt{BIOMD0000000019*} & EGFR--MAPK (pruned)~\cite{schoeberl2002computational} & 90 & 216 & 78 & 12 & 138 & Reg & 2 & 1 & 216/216 & 0 / 1 \\
+\texttt{BIOMD0000000028} & MAPK dual-phos.~\cite{markevich2004signaling} & 16 & 27 & 13 & 3 & 14 & Reg & 1 & 0 & 27/27 & 0 / 0 \\
+\texttt{BIOMD0000000048} & EGFR signaling~\cite{kholodenko1999quantification} & 23 & 47 & 17 & 6 & 30 & Reg & 1 & 0 & 47/47 & 0 / 0 \\
+\texttt{BIOMD0000000049} & EGF/NGF--MAPK (raw)~\cite{sasagawa2005prediction} & 94 & 216 & 76 & 18 & 140 & Sing ($\nu\!=\!1$) & --- & --- & 204/216 & --- \\
+\texttt{BIOMD0000000049*} & EGF/NGF--MAPK (pruned)~\cite{sasagawa2005prediction} & 93 & 216 & 75 & 18 & 141 & Reg & 6 & 5 & 216/216 & \textbf{2} / 6 \\
+\texttt{BIOMD0000000102} & Apoptosis WT ($d=0$)~\cite{legewie2006mathematical} & 13 & 37 & 13 & 0 & 24 & Reg & 1 & 0 & 37/37 & --- / --- \\
+\texttt{BIOMD0000000149} & Wnt/ERK crosstalk~\cite{kim2007hidden} & 28 & 39 & 19 & 9 & 20 & Reg & 4 & 3 & 39/39 & 0 / 1 \\
+\texttt{BIOMD0000000220} & Extrinsic apoptosis~\cite{albeck2008modeling} & 58 & 70 & 40 & 18 & 30 & Reg & 25 & 25 & 56/70 & \textbf{10} / 20 \\
+\texttt{BIOMD0000000407} & TNF apoptosis ($d=0$)~\cite{schliemann2011heterogeneity} & 47 & 106 & 47 & 0 & 59 & Reg & 29 & 28 & 89/106 & --- / --- \\
+\texttt{BIOMD0000000581} & PI3K/AKT/mTORC2~\cite{dallepezze2012dynamic} & 25 & 32 & 15 & 10 & 17 & Reg & 6 & 6 & 32/32 & 0 / 0 \\
+\texttt{BIOMD0000000658} & Wnt/$\beta$-catenin~\cite{lee2003roles} & 15 & 22 & 11 & 4 & 11 & Reg & 7 & 6 & 22/22 & \textbf{1} / 3 \\
+\texttt{BIOMD0000000724} & PD-1/TCR~\cite{arulraj2018mathematical} & 28 & 34 & 18 & 10 & 16 & Reg & 12 & 13 & 30/34 & 0 / 0 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize Note: For the two $d=0$ pathways (\texttt{BIOMD0000000102}, \texttt{BIOMD0000000407}), conservation-law perturbations are empty ($\calD=\emptyset$), so both species s-ACR and flux s-ACR are vacuous and denoted ``---''.}
+\end{table}
+
+\paragraph{Exact $d=0$ Parity Benchmark (\texttt{BIOMD0000000407}).}
+To verify backward compatibility with~\cite[Section~4]{kuhrs2026layered}, we ran $\Luniv(N)$ on Schliemann et al.'s TNF signaling model (\texttt{BIOMD0000000407}, $m=47, n=106, d=0$)~\cite{schliemann2011heterogeneity} under two dependency conventions:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Convention A (Mass-action reactants only, matching~\cite[Section~4]{kuhrs2026layered}):} $\Luniv(N)$ yields $p_{\mathrm{act}} = 50$ active blocks, $39$ Hasse edges, $26$ positive-degree irreducible Jacobian factors, $41$ blocks with $|E_a|=1$, and multi-reaction block sizes $[26, 13, 7, 5, 5, 3, 2, 2, 2]$—exact parity with~\cite{kuhrs2026layered}.
+  \item \emph{Convention B (Full SBML \texttt{<listOfModifiers>} kinetic dependencies):} incorporating regulatory modifiers merges blocks into $p_{\mathrm{act}} = 29$ active blocks, $28$ Hasse edges, and $13$ irreducible Jacobian factors (degrees $[34, 2, 1^{11}]$), demonstrating how modifier edges tighten coupling in the canonical poset.
+\end{itemize}
+
+\subsection{Head-to-Head Comparison vs.\ \texttt{RPAFinder} Reimplementation and Threshold-Dependent False Zeros}
+\label{sec:rpafinder}
+
+To compare our deterministic CCF engine against randomized numerical sensitivity analysis, we implemented a Python/LAPACK $O((n+d)^3)$ reimplementation of the core dense-inversion routine of \texttt{RPAFinder}~\cite[Appendix~A4]{hirono2025rethinking} (distinct from the original Wolfram Mathematica package): compute SVD nullspaces $C, D$, sample a generic reactivity matrix $R$ with independent entries $R_{\rho j} = 0.5 + 4.5\,u_{\rho j} \in [0.5, 5.0]$ on $\calI$ (fixed PRNG seed \texttt{20261206}, written in two-step IEEE-754 arithmetic for bit-exact cross-architecture reproducibility between ARM64 and x86\_64), invert $\Amat = \begin{psmallmatrix} R & C \\ D & 0 \end{psmallmatrix}$ in IEEE-754 float64, and classify all four response matrices $X_E = \Amat^{-1}[M,E]$, $F_E = C\Amat^{-1}[\calK,E]$, $X_D = \Amat^{-1}[M,\calD]$, and $F_D = -C\Amat^{-1}[\calK,\calD]$ by numerical threshold $\mathrm{tol}$.
+
+We explicitly distinguish the two comparison objects checked in Table~\ref{tab:rpafinder}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Reaction perturbations ($X_E, F_E$) and all-$D$ aggregate zero rows (Theorems~\ref{thm:species-rxn}, \ref{thm:species-acr}, \ref{thm:flux}):} the LM-CCF decomposition, poset $(\Pact,\preLM)$, entrywise supports $X_E, F_E$, and all-$D$ zero-row sets are computed independently over \emph{both} primes $p_1 = 10^9+7$ and $p_2 = 10^9+9$ (with exact agreement across $p_1$ and $p_2$ on all $6$ regular models), cross-checked against direct modular $\Amat^{-1}$ over $\F_{p_1}\times\F_{p_2}$ (plus $2$-seed exact-$\Q$ inversion for $n+d\le 55$), and compared against the float64 baseline at $\mathrm{tol}=10^{-12}$.
+  \item \emph{Basis-specific conservation columns ($X_D, F_D$ on shared $D_{\mathrm{int}}$):} because entrywise column zeros of $X_D$ and $F_D$ depend on the choice of conservation basis $D$ (whereas Theorems~\ref{thm:species-acr} and~\ref{thm:flux}(2) characterize basis-invariant all-$D$ zero rows), we compare direct modular $\Amat^{-1}$ over $\F_{p_1}\times\F_{p_2}$ on an exact shared integer basis $D_{\mathrm{int}}$ against the float64 baseline on the row-normalized version of $D_{\mathrm{int}}$ (noting that \texttt{BIOMD0000000407} has $d=0$, so $X_D$ and $F_D$ have $0$ columns).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Head-to-head comparison between universal LM-CCF (Algorithm~\ref{alg:lm-ccf}) and a Python/LAPACK reimplementation of the \texttt{RPAFinder} core routine~\cite[App.~A4]{hirono2025rethinking} on $8$ BioModels benchmarks (median of $5$ runs on Apple Silicon ARM64, Python 3.12, SymPy 1.14, seed \texttt{20261206}; wall-clock timings are machine/environment-dependent). All $6$ regular models achieve $100\%$ dual-prime ($\F_{p_1}\times\F_{p_2}$) and entrywise agreement across $[X_E, F_E]$ (CCF vs.\ mod vs.\ float64) and $[X_D, F_D]$ (shared-$D_{\mathrm{int}}$ mod vs.\ float64; empty for $d=0$) at $\mathrm{tol}=10^{-12}$, whereas $\mathrm{tol}=10^{-9}$ triggers $14$ false zeros in $F_E$ on \texttt{BIOMD0000000019*}.}
+\label{tab:rpafinder}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrcl@{}}
+\toprule
+\textbf{Model} & $n+d$ & \textbf{LM-CCF} & \textbf{RPAFinder$^\dagger$} & $\mathrm{cond}(\Amat)$ & \textbf{Support Match$^\ddagger$} & \textbf{Key Structural / Numerical Diagnostic} \\
+ & & \textbf{(ms)} & \textbf{(ms)} & & \textbf{($@10^{-12}$)} & \\
+\midrule
+\texttt{BIOMD0000000407} & 106 & 5.17 & 1.41 & $6.3\times 10^1$ & \checkmark & Regular ($d=0$; $X_D,F_D$ empty); $89/106$ exact-$\Q$ $\supp_+$ \\
+\texttt{BIOMD0000000658} & 26 & 0.42 & 0.16 & $5.2\times 10^1$ & \checkmark & Regular; 2-seed $\Q$ + $\F_{p_1}\!\times\!\F_{p_2}$; s-ACR: \texttt{Axin} \\
+\texttt{BIOMD0000000581} & 42 & 0.63 & 0.27 & $1.0\times 10^2$ & \checkmark & Regular; 2-seed $\Q$ + $\F_{p_1}\!\times\!\F_{p_2}$; 6-block hierarchy \\
+\texttt{BIOMD0000000724} & 44 & 0.91 & 0.28 & $6.9\times 10^3$ & \checkmark & Regular; 2-seed $\Q$ + $\F_{p_1}\!\times\!\F_{p_2}$; 4 Farkas-excluded rxns \\
+\texttt{BIOMD0000000049} & 234 & 29.87 & 4.83 & $7.7\times 10^{16}$ & --- & \textbf{Sing ($\nu\!=\!1$, $\lambda\!=\!-1$)}; RPAFinder: ill-cond./undet. \\
+\texttt{BIOMD0000000049*} & 234 & 32.05 & 5.63 & $1.2\times 10^3$ & \checkmark & Regular; dual-prime $\F_{p_1}\!\times\!\F_{p_2}$; s-ACR: \texttt{NGFR}, \texttt{L\_NGFR} \\
+\texttt{BIOMD0000000019} & 228 & 34.40 & 4.82 & $1.7\times 10^{17}$ & --- & \textbf{Sing ($\nu\!=\!3$, $\lambda\!=\!-3$)}; RPAFinder: ill-cond./undet. \\
+\texttt{BIOMD0000000019*} & 228 & 35.74 & 5.48 & $3.1\times 10^2$ & \checkmark & \textbf{14 false zeros in $F_E$ at $\mathrm{tol}=10^{-9}$} (all 14 exact-$\Q$ witnessed) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\dagger$Python/LAPACK reimplementation of the \texttt{RPAFinder} core dense-inversion step (not the original Mathematica package). ``ill-cond./undet.'' denotes $\mathrm{cond}(\Amat) > 10^{12}$, where numerical inversion cannot distinguish structural singularity from ill-conditioning and produces no combinatorial witness. $^\ddagger$Full entrywise match of $(X_E, F_E)$ across LM-CCF ($\F_{p_1}\times\F_{p_2}$), direct modular $\Amat^{-1}$, and float64 baseline, plus shared-$D_{\mathrm{int}}$ match of $(X_D, F_D)$ across $\F_{p_1}\times\F_{p_2}$ and float64 (with all-$D$ zero rows matching Theorems~\ref{thm:species-acr} and~\ref{thm:flux}(2)).}
+\end{table}
+
+Table~\ref{tab:rpafinder} exposes two complementary trade-offs:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Runtime vs.\ Deterministic Structural Certification:} For single-pass numerical sensitivity queries on regular models, dense LAPACK inversion takes $0.16$--$5.63\,\mathrm{ms}$ vs.\ $0.42$--$35.74\,\mathrm{ms}$ for our pure-Python LM-CCF engine—both well under $0.05\,\mathrm{s}$ on $234\times 234$ networks. However, LM-CCF delivers strictly richer exact outputs from a single deterministic pass: the complete Hasse diagram $(\Pact,\preLM)$, the irreducible factorization of $\det\Jaug(r)$ (Theorem~\ref{thm:factorization}), and exact negative-surplus singularity certificates (Theorem~\ref{thm:regularity}) on the two singular raw models where numerical inversion only reports $\mathrm{cond}(\Amat) \sim 10^{17}$ without identifying the culprit species.
+  \item \textbf{Threshold-Dependent False Zeros and Exact-$\Q$ Nonzero Witnesses (Figure~\ref{fig:empirical}b, Appendix~\ref{app:witnesses}):} Even in a \emph{well-conditioned} generic reactivity specialization ($\mathrm{cond}(\Amat) = 306.71$, seed \texttt{20261206}, with all nonzero entries of $R$ drawn uniformly from $[0.5, 5.0]$) of the sink-pruned $90$-species EGFR--MAPK variant \texttt{BIOMD0000000019*}, $14$ nonzero flux-to-reaction entries in $F_E$—reaction \texttt{v10\_f} responding to the forward and reverse steps of \texttt{v52, v54, v56, v58, v88, v94, v98}—fall into $[3.89\times 10^{-11}, 7.97\times 10^{-10}]$, whereas exact structural zeros satisfy $\max |F_{E,\sigma\rho}| = 8.58\times 10^{-16}$. Consequently, thresholding float64 sensitivities at $\mathrm{tol} = 10^{-9}$ misses all $14$ genuine algebraic responses (lowering the threshold to $\mathrm{tol} = 10^{-12}$ restores agreement on this seed, yet fixed tolerances remain fragile across models). To certify deterministically that these $14$ entries are not floating-point artifacts, \texttt{verify\_019\_exact\_witnesses.py} converts every nonzero float64 entry of this exact sample $R$ via \texttt{float.as\_integer\_ratio()} into an exact rational matrix $R_{\Q}$, pairs it with an exact-$\Q$ cycle basis $C_{\Q}$ and integer $D_{\mathrm{int}}$, verifies that all denominators and $\det\Amat_{\Q}$ are invertible modulo $p_2 = 10^9+9$ (and $p_1 = 10^9+7$), and computes the canonical basis-independent residues $F_E(R_{\Q}) \bmod p_2$ (and $\bmod p_1$). Every single one of the $14$ residues is strictly nonzero (Appendix~\ref{app:witnesses}, Table~\ref{tab:witnesses}), deterministically proving that $F_{E,\sigma\rho}(R_{\Q}) \neq 0$ in $\Q$ at this exact parameter specialization and hence $F_{E,\sigma\rho}(R) \not\equiv 0$ in $\Q(R)$. We emphasize that $R$ is a generic reactivity specialization rather than a measured steady-state Jacobian of the original nonlinear ODE: this experiment proves threshold vulnerability and demonstrates threshold-free structural support plus exact nonzero witnessing, without claiming a bug in the original Mathematica \texttt{RPAFinder} package, an all-$D$ flux-ACR misdiagnosis, or a physiological attenuation mechanism.
+\end{enumerate}
+
+\subsection{Gold-Standard Strict SBML ODE Verification}
+\label{sec:ode-cases}
+
+We finally verify our structural predictions against concrete nonlinear SBML ODE dynamics on canonical signaling pathways using a semantically audited SBML compiler that evaluates \texttt{<initialAssignment>} and \texttt{<assignmentRule>} tags in topological order (explicitly rejecting cycles, self-loops, non-integer stoichiometries, \texttt{rateRule}, \texttt{algebraicRule}, and \texttt{event} constructs). Crucially, for every conserved-pool perturbation $\delta x_0 = +0.20\, x_p^* e_p$, we compute the theoretical invariant species set $U_{\mathrm{pred}} = M \setminus M(\gamma(\downarrow v_{a(p)}))$ directly from LM-CCF and Corollary~\ref{cor:single-law} \emph{before} solving the perturbed ODE, then assert strict separation between $U_{\mathrm{pred}}$ and $M \setminus U_{\mathrm{pred}}$.
+
+\paragraph{Multi-Scale Stiffness and SPD Flux-Preconditioned Reduced Newton.}
+Real biochemical signaling models exhibit extreme timescale separation: in Lee et al.'s Wnt pathway (\texttt{BIOMD0000000658}), fast reversible $\beta$-catenin/APC binding (\texttt{v17}, $k_{17}=500, k_{-17}=6\times 10^5$) carries gross forward and reverse flux $5.77\times 10^6$ (per-species gross flux scale $F_{\mathrm{abs},i} \approx 1.4\times 10^7$), whereas Axin turnover (\texttt{v14, v15}) operates at scale $\sim 10^{-4}$. Unscaled Newton polishing on $\im S$ is dominated by $10^7$-scale equations and can leave IEEE-754 float64 1-ULP raw cancellation residuals of $2^{-30} \approx 9.31\times 10^{-10}$ across CPU architectures. Because $U_{\mathrm{im}}^\top W U_{\mathrm{im}}$ is symmetric positive definite (hence invertible) for any positive diagonal weight matrix $W = \diag(w_1,\dots,w_m) \succ 0$, solving the \emph{SPD flux-preconditioned reduced system}
+\[
+  U_{\mathrm{im}}^\top \diag\!\bigl(1/\max(1, F_{\mathrm{abs}}(y))\bigr)\, f(y_{\mathrm{ss}} + U_{\mathrm{im}} z) = 0
+\]
+is mathematically equivalent to $f(y) = 0$ on the stoichiometric compatibility class while equalizing all $10$ orders of flux magnitude. Here the floor $1$ in $\max(1, F_{\mathrm{abs},i})$ serves as the model-unit reference flux scale (chosen in the published SBML concentration/time units rather than an unconditionally unit-invariant floor). Every Tier-3 steady-state equilibrium in Table~\ref{tab:ode-hero} is required to pass five simultaneous cross-platform assertions: (i)~BDF integration success, (ii)~flux-scaled residual $\eta_{\mathrm{flux}} := \max_i |f_i(y^*)| / \max(1, F_{\mathrm{abs},i}(y^*)) < 10^{-12}$, (iii)~conservation-class drift $\|D(y^* - y_{\mathrm{init}})\|_\infty / \max(1, \|D y_{\mathrm{init}}\|_\infty) < 10^{-13}$, (iv)~strict interior positivity $\min_i y_i^* > 0$, and (v)~reduced nondegeneracy and linear stability ($\sigma_{\min}(J_{\mathrm{red}}) > 0$ and $\max\operatorname{Re}\lambda(J_{\mathrm{red}}) < 0$).
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3.5pt},
+  cons/.style={blk, fill=cLightOrange, draw=cOrange, thick},
+  acr/.style={blk, fill=cLightGreen, draw=cGreen, thick},
+  cyc/.style={blk, fill=cLightGray, draw=cGray, dashed},
+  norm/.style={blk, fill=cLightBlue, draw=cBlue},
+  edge/.style={->, >=latex, thick, black!75}
+]
+  % ==================== Panel (a): Wnt BIOMD0000000658 ====================
+  \node[font=\small\bfseries] at (3.0, 6.2) {(a) Wnt/$\beta$-Catenin (\texttt{BIOMD0000000658}, $d=4$)};
+
+  \node[cons, minimum width=2.3cm] (W0) at (1.2, 0.35) {\textbf{$B_0$} ($d\!=\!1, \deg\!=\!1$)\\TCF, $\beta$-cat/TCF};
+  \node[norm, minimum width=2.1cm] (W1) at (4.8, 0.35) {\textbf{$B_1$} ($d\!=\!0, \deg\!=\!1$)\\$\beta$-cat$^*$};
+  \node[cons, minimum width=4.0cm] (W2) at (3.0, 2.05) {\textbf{$B_2$} ($d\!=\!2, k\!=\!7, \deg\!=\!7$)\\Destruction Complex Core (9 sp)\\{\tiny APC, GSK3, $\beta$-cat, complexes}};
+  \node[cyc, minimum width=1.65cm] (W3) at (0.35, 3.85) {\textbf{$B_3$} ($k\!=\!1$)\\$E=\{v_{12}\}$};
+  \node[acr, minimum width=2.1cm] (W4) at (3.0, 3.85) {\textbf{$B_4$} (s-ACR!)\\$M=\{\text{Axin}\}$\\$E=\{v_{15}\},\,\deg\!=\!1$};
+  \node[cons, minimum width=2.1cm] (W6) at (5.75, 3.85) {\textbf{$B_6$} ($d\!=\!1, \deg\!=\!1$)\\$\text{Dsh}_i,\, \text{Dsh}_a$};
+  \node[cyc, minimum width=1.65cm] (W5) at (3.0, 5.3) {\textbf{$B_5$} ($k\!=\!1$)\\$E=\{v_{14}\}$};
+
+  \draw[edge] (W0) -- (W2);
+  \draw[edge] (W1) -- (W2);
+  \draw[edge] (W2) -- (W3);
+  \draw[edge] (W2) -- (W4);
+  \draw[edge] (W2) -- (W6);
+  \draw[edge] (W4) -- (W5);
+
+  % ==================== Panel (b): PI3K/mTOR BIOMD0000000581 ====================
+  \node[font=\small\bfseries] at (12.5, 6.2) {(b) PI3K/AKT/mTORC2 (\texttt{BIOMD0000000581}, $d=10$)};
+
+  \node[cons, minimum width=3.1cm] (M0) at (12.5, 0.3) {\textbf{$B_0$} ($d\!=\!1, \deg\!=\!2$)\\PRAS40 module (3 sp)};
+  \node[cons, minimum width=4.1cm] (M1) at (12.5, 1.65) {\textbf{$B_1$} ($d\!=\!5, k\!=\!10, \deg\!=\!8$)\\AKT / mTORC1 / IRS1 / p70S6K (13 sp)};
+  \node[cons, minimum width=2.55cm] (M2) at (10.55, 3.0) {\textbf{$B_2$} ($d\!=\!1, \deg\!=\!1$)\\mTORC2 (2 sp)};
+  \node[cons, minimum width=2.55cm] (M3) at (10.55, 4.25) {\textbf{$B_3$} ($d\!=\!1, \deg\!=\!1$)\\PI3K\_variant (2 sp)};
+  \node[cons, minimum width=2.45cm] (M4) at (14.45, 3.6) {\textbf{$B_4$} ($d\!=\!1, \deg\!=\!1$)\\PDK2 (2 sp)};
+  \node[cons, minimum width=3.2cm] (M5) at (12.5, 5.45) {\textbf{$B_5$} ($d\!=\!1, \deg\!=\!2$)\\IR-$\beta$ receptor (3 sp)};
+
+  \draw[edge] (M0) -- (M1);
+  \draw[edge] (M1) -- (M2);
+  \draw[edge] (M1) -- (M4);
+  \draw[edge] (M2) -- (M3);
+  \draw[edge] (M3) -- (M5);
+  \draw[edge] (M4) -- (M5);
+
+  % Divider
+  \draw[cGray!45, dashed] (7.85, -0.3) -- (7.85, 6.45);
+\end{tikzpicture}%
+}
+\caption{Canonical active CCF Hasse diagrams $(\Pact, \preLM)$ of two gold-standard mammalian signaling pathways. Orange borders denote conservation-bearing blocks ($d_a \ge 1$); green denotes structural s-ACR blocks outside $\gcons$; dashed gray denotes pure-cycle blocks ($\deg_a = 0$). (a) In Lee et al.~\cite{lee2003roles} Wnt/$\beta$-catenin, \texttt{Axin} ($B_4$) sits strictly above the destruction-complex core $B_2$ with no conservation-bearing block above it, making \texttt{Axin} the unique structural s-ACR species among $15$ species and $\{v_{12}, v_{14}, v_{15}\}$ the three flux-ACR reactions. (b) In Dalle Pezze et al.~\cite{dallepezze2012dynamic} PI3K/AKT/mTORC2, every block carries $d_a \ge 1$ (zero global s-ACR), yet Corollary~\ref{cor:single-law} induces a strict $4$-tier localization filtration from downstream PRAS40 ($3/25$ affected) up to the top-level IR-$\beta$ receptor ($25/25$ affected).}
+\label{fig:hero-wnt-mtor}
+\end{figure}
+
+\paragraph{Case 1: Lee et al.\ (2003) Wnt/$\beta$-Catenin (\texttt{BIOMD0000000658}, Figure~\ref{fig:hero-wnt-mtor}a).}
+The $15$-species, $22$-reaction Wnt model ($d = 4$, $22/22$ exact-$\Q$ positive flux) decomposes into $7$ active CCF blocks and $6$ Hasse edges. The conservation-bearing blocks are $\PD = \{B_0\,(\text{TCF}), B_2\,(\text{APC/GSK3 core}), B_6\,(\text{Dsh})\}$, yielding $\gcons = \{B_0, B_1, B_2, B_6\}$ ($14/15$ species). Theorem~\ref{thm:species-acr} predicts \texttt{Axin} ($B_4$, lying strictly above $B_2$) as the \emph{unique} local structural s-ACR species, and Theorem~\ref{thm:flux}(2) predicts exactly $3/22$ structural flux-ACR reactions (\texttt{v12, v14, v15}). Freezing the time-dependent Wnt stimulus at $t = t_0 = 40$ ($W = 1.0$) produces an autonomous modified system with a strictly positive, linearly stable interior equilibrium ($\min y^* = 4.922\times 10^{-4}$, $\sigma_{\min}(J_{\mathrm{red}}) = 3.38\times 10^{-7}$, $\max\operatorname{Re}\lambda = -2.78\times 10^{-3}$) where $[\text{Axin}]^* = 0.0004922156$ matches the XML ratio $k_{14}/k_{15}$ to relative error $< 10^{-15}$ (bit-exact $0.00$ in IEEE-754 float64). Across all four conserved-pool $+20\%$ perturbations (TCF, APC, GSK3, Dsh; Table~\ref{tab:ode-hero} and Figure~\ref{fig:empirical}a), every pre-specified invariant set $U_{\mathrm{pred}}$ holds to machine precision ($\max\text{rel} \le 2.35\times 10^{-15}$) while every affected species shifts by at least $8.45\times 10^{-7}$; all runs pass the pre-specified $\eta_{\mathrm{flux}} < 10^{-12}$ threshold (observed $\eta_{\mathrm{flux}} \le 8.14\times 10^{-17}$ on ARM64 macOS and $\le 8.15\times 10^{-17}$ on x86\_64 Linux).
+
+\paragraph{Case 2: Dalle Pezze et al.\ (2012) PI3K/AKT/mTORC2 (\texttt{BIOMD0000000581}, Figure~\ref{fig:hero-wnt-mtor}b).}
+The $25$-species, $32$-reaction insulin/mTOR pathway ($d = 10$, $32/32$ exact-$\Q$ positive flux) decomposes into $6$ active CCF blocks where \emph{every} block carries $d_a \ge 1$ ($\PD = \Pact$, so global s-ACR is empty). Under unmodified BioModels parameters and \texttt{<initialAssignment>} values, Corollary~\ref{cor:single-law} predicts a strict nested localization hierarchy: perturbing PRAS40 ($B_0$) affects only $3/25$ species ($U_{\mathrm{pred}} = 22/25$); mTORC1 ($B_1$) affects $16/25$; mTORC2 ($B_2$) affects $18/25$; and the upstream insulin receptor IR-$\beta$ ($B_5$) affects all $25/25$ species. Every tier passes all five steady-state assertions below the $\eta_{\mathrm{flux}} < 10^{-12}$ threshold (observed $\eta_{\mathrm{flux}} \le 6.49\times 10^{-17}$, $\max_{i\in U_{\mathrm{pred}}}\text{rel} \le 5.71\times 10^{-15}$; Table~\ref{tab:ode-hero}).
+
+\begin{table}[t]
+\centering
+\caption{Tier-3 strict SBML ODE verification with pre-specified CCF zero-set assertions and SPD flux-preconditioned Newton polishing on Lee et al.\ Wnt (\texttt{BIOMD0000000658}, autonomous frozen $W(40)=1$) and Dalle Pezze et al.\ PI3K/mTOR (\texttt{BIOMD0000000581}, unmodified parameters), plus the separated Layer-3 finite-horizon transient diagnostic on PD-1/TCR (\texttt{BIOMD0000000724}). Every steady-state row passes all five assertions ($\eta_{\mathrm{flux}} < 10^{-12}$, conservation drift $< 10^{-13}$, $\min y^* > 0$, $\sigma_{\min}(J_{\mathrm{red}}) > 0$, $\max\operatorname{Re}\lambda(J_{\mathrm{red}}) < 0$).}
+\label{tab:ode-hero}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model \& Conserved-Pool Perturbation} & $\|f(y^*)\|_\infty$ & $\max F_{\mathrm{abs}}$ & $\eta_{\mathrm{flux}}$ & \textbf{Drift} & $|U_{\mathrm{pred}}|$ & $\max_{U_{\mathrm{pred}}}\!\text{rel}$ & $\min_{\text{Aff}}\!\text{rel}$ \\
+\midrule
+\texttt{BIOMD658} Baseline (frozen $W=1$) & $4.88\times 10^{-15}$ & $1.40\times 10^7$ & $6.71\times 10^{-17}$ & $2.70\times 10^{-15}$ & --- & --- & --- \\
+\quad $+20\%$ Total TCF ($B_0$) & $2.91\times 10^{-11}$ & $1.40\times 10^7$ & $8.14\times 10^{-17}$ & $1.83\times 10^{-15}$ & 13/15 & $2.35\times 10^{-15}$ & $3.27\times 10^{-2}$ \\
+\quad $+20\%$ Total APC ($B_2$) & $9.31\times 10^{-10}$ & $1.42\times 10^7$ & $6.74\times 10^{-17}$ & $6.40\times 10^{-14}$ & 3/15 & $1.95\times 10^{-16}$ & $9.83\times 10^{-6}$ \\
+\quad $+20\%$ Total GSK3 ($B_2$) & $4.66\times 10^{-15}$ & $1.19\times 10^7$ & $6.71\times 10^{-17}$ & $1.09\times 10^{-15}$ & 3/15 & $<10^{-15}\;^\dagger$ & $1.73\times 10^{-2}$ \\
+\quad $+20\%$ Total Dsh ($B_6$) & $5.83\times 10^{-15}$ & $1.42\times 10^7$ & $2.60\times 10^{-17}$ & $2.97\times 10^{-16}$ & 1/15 & $<10^{-15}\;^\dagger$ & $8.45\times 10^{-7}$ \\
+\midrule
+\texttt{BIOMD581} Baseline (unmod.) & $3.47\times 10^{-18}$ & $2.93\times 10^1$ & $3.47\times 10^{-18}$ & $1.90\times 10^{-15}$ & --- & --- & --- \\
+\quad $+20\%$ Total PRAS40 ($B_0$) & $1.04\times 10^{-17}$ & $2.93\times 10^1$ & $1.04\times 10^{-17}$ & $2.59\times 10^{-16}$ & 22/25 & $5.71\times 10^{-15}$ & $1.58\times 10^{-1}$ \\
+\quad $+20\%$ Total mTORC1 ($B_1$) & $8.88\times 10^{-16}$ & $3.32\times 10^1$ & $6.49\times 10^{-17}$ & $1.91\times 10^{-15}$ & 9/25 & $<10^{-15}\;^\dagger$ & $2.46\times 10^{-6}$ \\
+\quad $+20\%$ Total mTORC2 ($B_2$) & $3.47\times 10^{-18}$ & $2.93\times 10^1$ & $3.47\times 10^{-18}$ & $8.36\times 10^{-16}$ & 7/25 & $2.27\times 10^{-15}$ & $5.07\times 10^{-11}$ \\
+\quad $+20\%$ Total IR-$\beta$ ($B_5$) & $5.55\times 10^{-17}$ & $2.93\times 10^1$ & $5.55\times 10^{-17}$ & $4.93\times 10^{-16}$ & 0/25 & --- & $4.79\times 10^{-8}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Layer-3 diagnostic} (finite-horizon transient at $t=5000$, modified \texttt{ModelValue\_0}$=10^{-4}$; \textbf{not} a steady-state test of Prop.~\ref{prop:ode-bridge}):} \\
+\texttt{BIOMD724} $+20\%$ PI3K ($B_{10}$)$^\ddagger$ & \multicolumn{4}{c}{transient ($4/34$ Farkas-excluded rxns)} & 24/28 & $6.74\times 10^{-15}$ ($B_{11}$) & $8.58\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\dagger$Bit-exact $0.00$ difference in IEEE-754 float64. $^\ddagger$Across all $24/28$ species in $U_{\mathrm{pred}}$, $\max|\Delta x_i| = 1.25\times 10^{-12}$ (mixed tolerance check \texttt{rtol}=$10^{-9}$, \texttt{atol}=$10^{-10}$ PASS), with relative shift $\le 6.74\times 10^{-15}$ on the $11$-species $B_{11}$ hub.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_empirical_validation.pdf}
+\caption{Empirical corroboration of the conserved LM-CCF theory and comparison against float64 thresholding. (a)~Tier-3 strict SBML ODE separation across all $8$ steady-state conserved-pool perturbations in Table~\ref{tab:ode-hero}: pre-specified invariant sets $U_{\mathrm{pred}}$ (blue circles; open circles indicate bit-exact $0.00$ in float64 plotted at the $10^{-17}$ floor) remain $4$--$14$ orders of magnitude below the minimum shift of affected species $M\setminus U_{\mathrm{pred}}$ (red diamonds). (b)~Histogram of $|F_{E,\sigma\rho}|$ from the well-conditioned ($\mathrm{cond}=307$, seed \texttt{20261206}) float64 \texttt{RPAFinder} core reimplementation on \texttt{BIOMD0000000019*}: exact CCF zeros show observed float64 ceiling $\max = 8.58\times 10^{-16}$ on ARM64 ($1.65\times 10^{-15}$ on x86\_64 Linux; blue), whereas $14$ exact-$\Q$ witnessed nonzeros lie in $[3.89\times 10^{-11}, 7.97\times 10^{-10}]$, producing $14$ false-zero errors under $\mathrm{tol}=10^{-9}$ (listed individually in Appendix~\ref{app:witnesses}).}
+\label{fig:empirical}
+\end{figure}
+
+\paragraph{Case 3: Arulraj \& Barik (2018) PD-1/TCR Immune Checkpoint (\texttt{BIOMD0000000724}, Figure~\ref{fig:pd1-tcr}) — Layer-3 Diagnostic Boundary Case.}
+Unlike Cases~1 and~2, this $28$-species, $34$-reaction, $d=10$ model does \emph{not} test the steady-state prediction of Proposition~\ref{prop:ode-bridge}; rather, it illustrates why Layer~3 of Proposition~\ref{prop:ode-bridge} and exact-$\Q$ Farkas filtering are indispensable in practice. Algorithm~\ref{alg:lm-ccf} decomposes the network into $12$ active CCF blocks ($13$ Hasse edges), cleanly isolating the \texttt{CD28/PI3K} branch ($B_{10}$, $4$ species, $d=2$) and the \texttt{LAT/GADS/SLP76/ZAP70/CD3} signaling cascade ($B_0$--$B_9$, $13$ species) as \emph{incomparable downstream modules} below the \texttt{LCK/PD-1/SHP2} regulatory hub ($B_{11}$, $11$ species, $d=3$). However, exact-$\Q$ Farkas certification reveals that $4/34$ irreversible phosphorylation steps lie outside $\supp_+(\ker S)$, and the published XML initializes the LCK activation switch at \texttt{ModelValue\_0 = 0.0}, so the unmodified model lacks a strictly positive interior steady state. As a finite-horizon transient diagnostic ($t = 5000$, explicitly modified switch \texttt{ModelValue\_0} $= 10^{-4}$; bottom row of Table~\ref{tab:ode-hero}), perturbing \texttt{PI3K} by $+20\%$ still exhibits clean structural decoupling: across all $24/28$ pre-specified non-$B_{10}$ species, $\max|\Delta x_i| = 1.25\times 10^{-12}$ (and $\max\text{rel} = 6.74\times 10^{-15}$ on $B_{11}$), while $B_{10}$ species shift by at least $8.58\times 10^{-3}$.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3pt},
+  cons/.style={blk, fill=cLightOrange, draw=cOrange, thick},
+  cyc/.style={blk, fill=cLightGray, draw=cGray, dashed},
+  norm/.style={blk, fill=cLightBlue, draw=cBlue},
+  edge/.style={->, >=latex, thick, black!75}
+]
+  \node[cons, minimum width=1.65cm] (B0)  at (0.0, 0.0) {\textbf{$B_0$} ($d\!=\!1$)\\SLP76a};
+  \node[cons, minimum width=2.25cm] (B1)  at (2.5, 0.0) {\textbf{$B_1$} ($d\!=\!2, \deg\!=\!2$)\\LATa, GADS,\\SLP76, GADSa};
+  \node[cyc,  minimum width=1.55cm] (B2)  at (5.2, 0.72) {\textbf{$B_2$} ($k\!=\!1$)\\unbd.\ SLP76};
+  \node[norm, minimum width=1.45cm] (B3)  at (7.4, 0.72) {\textbf{$B_3$}\\SLP76i};
+  \node[norm, minimum width=1.45cm] (B4)  at (6.3, -0.72) {\textbf{$B_4$}\\LATi};
+  \node[cons, minimum width=1.65cm] (B5)  at (9.55, 0.0) {\textbf{$B_5$} ($d\!=\!1$)\\ZAP70a2};
+  \node[norm, minimum width=1.65cm] (B6)  at (12.15, 0.95) {\textbf{$B_6$}\\ZAP70a1};
+  \node[cons, minimum width=2.25cm] (B7)  at (12.0, -0.95) {\textbf{$B_7$} ($d\!=\!1$)\\CD3a, CD3i, ZAP70};
+  \node[cyc,  minimum width=1.55cm] (B8)  at (14.85, -0.95) {\textbf{$B_8$} ($k\!=\!1$)\\unbd.\ ZAP70};
+  \node[norm, minimum width=1.55cm] (B9)  at (14.85, 0.35) {\textbf{$B_9$}\\ZAP70i};
+  \node[cons, minimum width=3.1cm, fill=cLightGreen, draw=cGreen] (B10) at (11.1, 2.55) {\textbf{$B_{10}$} ($d\!=\!2, \deg\!=\!2$)\\CD28a, CD28i, PI3K, PI3Kb\\{\tiny (decoupled branch; $U_{\mathrm{pred}}=24/28$)}};
+  \node[cons, minimum width=3.35cm] (B11) at (15.85, 2.25) {\textbf{$B_{11}$} ($d\!=\!3, k\!=\!10, \deg\!=\!8$)\\LCK / PD-1 / SHP2 Hub\\{\tiny (11 species, top of hierarchy)}};
+
+  \draw[edge] (B0) -- (B1);
+  \draw[edge] (B1) -- (B2);
+  \draw[edge] (B1) -- (B4);
+  \draw[edge] (B2) -- (B3);
+  \draw[edge] (B3) -- (B5);
+  \draw[edge] (B4) -- (B5);
+  \draw[edge] (B5) -- (B6);
+  \draw[edge] (B5) -- (B7);
+  \draw[edge] (B6) -- (B11);
+  \draw[edge] (B7) -- (B8);
+  \draw[edge] (B8) -- (B9);
+  \draw[edge] (B9) -- (B11);
+  \draw[edge] (B10) -- (B11);
+\end{tikzpicture}%
+}
+\caption{Canonical active CCF Hasse diagram ($12$ blocks, $13$ edges) of Arulraj \& Barik's PD-1/TCR signaling model (\texttt{BIOMD0000000724}~\cite{arulraj2018mathematical}). Arrows point left-to-right / bottom-to-top in $\preLM$. The CD28/PI3K branch ($B_{10}$, green) and the LAT/ZAP70/CD3 cascade ($B_0$--$B_9$) are incomparable downstream modules under the LCK/PD-1/SHP2 hub ($B_{11}$).}
+\label{fig:pd1-tcr}
+\end{figure}
+
+\paragraph{Case 4: Theorem~\ref{thm:regularity} Singularity Diagnosis and Repair on MAPK Cascades (\texttt{BIOMD0000000049} and \texttt{BIOMD0000000019}).}
+Both raw $216$-reaction MAPK models fail structural regularity because they retain terminal irreversible degradation sinks that accumulate without outflow: Theorem~\ref{thm:regularity} deterministically outputs exact negative-surplus certificates—$\nu = 1, \lambda(M'_{\mathrm{wit}}, E'_{\mathrm{wit}}) = -1 < 0$ pinpointing \texttt{proteosome} (SBML species id; \texttt{name="proteasome"}) in Sasagawa et al.~\cite{sasagawa2005prediction} (\texttt{BIOMD0000000049}), and $\nu = 3, \lambda = -3 < 0$ pinpointing waste-sink species \texttt{x13, x86, x87} in Schoeberl et al.~\cite{schoeberl2002computational} (\texttt{BIOMD0000000019}). Pruning those exact certified sinks restores full structural regularity and $216/216$ exact-$\Q$ positive steady-state flux in both networks. On \texttt{BIOMD0000000049*} ($m=93, n=216, d=18$), Theorem~\ref{thm:species-acr} isolates the decoupled $2$-species open NGF receptor module $B_3 = (\{\texttt{NGFR}, \texttt{L\_NGFR}\}, \{J_{70,\mathrm{f}}, J_{70,\mathrm{r}}, J_{71}, J_{113,\mathrm{r}}\})$ as the unique structural s-ACR pair among all $93$ species. Parsing all kinetic parameters directly from the SBML XML ($J_{113,k_1}=8.333\times 10^{-4}$, $J_{113,k_2}=2.778\times 10^{-4}$, $\texttt{pro\_TrkA}=2.0631\times 10^{-2}$, $J_{70,k_1}=6.2$, $J_{70,k_2}=6.4\times 10^{-5}$, $J_{71,k}=1.0$) confirms the decoupled $2$-species steady state at $\text{NGF}=1.0$ ($[\texttt{NGFR}]^* = 2.773\times 10^{-6}$, $[\texttt{L\_NGFR}]^* = 1.719\times 10^{-5}$, $2$-species ODE residual $\le 2.14\times 10^{-21}$); we explicitly note that solving a full $93$-species interior steady state for \texttt{BIOMD0000000049*} lies outside the present verification scope.
+
+\paragraph{Running Algorithm~\ref{alg:lm-ccf} on Custom SBML Models.}
+To make Algorithm~\ref{alg:lm-ccf} immediately usable on arbitrary user-supplied pathways, the open-source repository (\url{https://github.com/liuweid95-hash/crnt-lm-conservation}) provides a standalone command-line interface:
+\begin{quote}
+\texttt{python lm\_ccf\_cli.py path/to/model.xml [--exclude-species s1,s2] [--exact-q] [--json out.json]}
+\end{quote}
+Given any supported SBML L2/L3 file, the CLI explicitly rejects unsupported constructs (\texttt{rateRule}, \texttt{algebraicRule}, \texttt{event}, or fractional stoichiometries) at the structural entry point, computes the exact rational rank $\rank_{\Q}(S)$ as a fail-closed guard against modular rank collisions, and runs either the fast dual-prime candidate mode (marking regular outputs with \texttt{arithmetic\_mode="modular\_dual\_prime\_candidate"} and \texttt{certified\_over\_Q=false}, while independently certifying any singularity witness $(M'_{\mathrm{wit}}, E'_{\mathrm{wit}})$ over $\Q$ via output-completeness and $\lambda_{\Q} < 0$) or the full exact rational mode (\texttt{--exact-q}, \texttt{certified\_over\_Q=true}). It outputs active CCF blocks, Hasse edges, Jacobian factor degrees $\{\deg_a\}$, structural species and flux s-ACR sets, exact-$\Q$ LP/Farkas positive-flux feasibility counts, and optional JSON exports.
+
+% ============================================================================
+\section{Discussion, Limitations, and Outlook}
+\label{sec:discussion}
+% ============================================================================
+
+By lifting a conserved chemical reaction network into the $(n+m)\times(n+m)$ column-LM matrix $\Luniv(N)$, this work brings arbitrary linear conservation laws ($d \ge 0$) directly inside Murota's Combinatorial Canonical Form framework~\cite{murota2010matrices}, extending the LM-matrix and CCF machinery to conserved reaction networks as highlighted in~\cite[Section~5]{kuhrs2026layered}. The lifting provides a single deterministic polynomial-time framework connecting four structural facets of CRN theory—buffering lattices~\cite{okada2016law,hirono2021structural}, symbolic Jacobian factorization~\cite{kuhrs2026layered}, species and flux robust perfect adaptation~\cite{hirono2025rethinking,hong2025topological}, and combinatorial singularity certificates—through one canonical poset $(\Pact, \preLM)$.
+
+\paragraph{Scope and Limitations.}
+Four boundaries of the present theory should be kept clearly in view:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Generic vs.\ Mass-Action Algebraic Cancellations:} Theorems~\ref{thm:species-rxn}--\ref{thm:flux} characterize sensitivities over algebraically independent entries $R_{\rho j}$ (Layers~1 and~2 of Proposition~\ref{prop:ode-bridge}). Kinetic laws imposing algebraic relations among columns of $R^*$—such as mass-action deficiency-$1$ ACR (Example~\ref{ex:shinar-feinberg}~\cite{shinar2010structural})—can yield strictly larger adaptation sets ($\text{Structural s-ACR} \subsetneq \text{Algebraic ACR}$).
+  \item \textbf{Local vs.\ Global Adaptation:} Proposition~\ref{prop:ode-bridge} establishes \emph{local/infinitesimal} invariance along a smooth reduced-nondegenerate steady-state branch. Global equality of concentrations across disconnected equilibria or multistationary branches requires separate global uniqueness arguments.
+  \item \textbf{Linear vs.\ Nonlinear Conservation Laws:} The identity $\ker D = \im V$ relies on \emph{linear} stoichiometric invariants $Dx = \ell$. Networks possessing nonlinear first integrals outside $\ker S^\top$ are not captured by linear stoichiometric lifting alone.
+  \item \textbf{Arithmetic Exactness in Practice:} Algorithm~\ref{alg:lm-ccf} is fully deterministic and exact over $\Q$; our fast BioModels implementation executes over dual primes ($\F_{p_1}\times\F_{p_2}$ with $p_1 = 10^9+7, p_2 = 10^9+9$) paired with exact-$\Q$ LP/Farkas certificates, $2$-seed exact-$\Q$ inverse checks for $n+d \le 55$, and exact-$\Q$ specialization witnesses for the $14$ false-zero entries on \texttt{BIOMD0000000019*}. Note that while any nonzero modular residue at a rational specialization deterministically certifies nonvanishing in $\Q(R)$, modular zero agreement over two primes is a fast cross-check rather than a proof of identical rational vanishing; when deterministic exact-$\Q$ certification is required on large networks, exact rational linear algebra or bounded Chinese-remainder reconstruction with independent verification should be used.
+\end{enumerate}
+
+\paragraph{Outlook.}
+Three natural directions build directly on the universal lifting $\Luniv(N)$: (i)~combining the irreducible augmented Jacobian factorization of Theorem~\ref{thm:factorization} with sign-stability and structural bifurcation criteria~\cite{okada2018structural,vassena2024unstable} to localize saddle-node and Hopf instabilities block-by-block in conserved signaling cascades; (ii)~coupling LM-CCF with mass-action toric/polynomial ideal methods to bridge structural s-ACR and algebraic ACR systematically; and (iii)~mechanizing Theorems~\ref{thm:lifting}--\ref{thm:regularity} in a proof assistant (such as Lean~4) as future work building on the self-contained paper proofs and computational verification suite established here.
+
+\paragraph{Competing Interests.}
+The author declares no competing interests.
+
+\paragraph{Note on Computational and Drafting Assistance.}
+AI-assisted drafting, software-engineering, and independent cross-checking tools—specifically Gemini, GPT 6.2 sol, Muse (Muse Spark 1.3), and Grok Bot (Grok 4.7)—were used during manuscript preparation, code development, and computational verification. All mathematical statements, proofs, code implementations, and computational results were reviewed and approved by the author, who assumes full responsibility for the content of this article.
+
+\paragraph{Data and Code Availability.}
+All theoretical verification scripts (\texttt{lm\_ccf\_cli.py}, \texttt{p1\_gold\_verification.py}, \texttt{verify\_019\_exact\_witnesses.py}, \texttt{sprint1\_adversarial\_audit.py}, \texttt{sprint2\_biomedical\_atlas.py}, \texttt{verify\_universal\_lm.py}, \texttt{probe\_conserved\_ccf.py}), regression tests (\texttt{tests/test\_cli\_regression.py}), the $12$ curated BioModels SBML XML files, packaging metadata (\texttt{pyproject.toml}, \texttt{requirements.txt}, \texttt{CITATION.cff}, \texttt{LICENSE}), and SHA-256 verification manifests (\texttt{SHA256SUMS.txt}) are publicly archived at \url{https://github.com/liuweid95-hash/crnt-lm-conservation} and execute cleanly from scratch under Python~$\ge 3.11$ with NumPy, SciPy, and SymPy.
+
+\appendix
+\section{Exact Rational Specialization Witnesses for \texttt{BIOMD0000000019*}}
+\label{app:witnesses}
+
+Table~\ref{tab:witnesses} records all $14$ flux-to-reaction entries of $F_E = C\Amat^{-1}[\calK, E] = I_n - R X_E$ on the sink-pruned $90$-species EGFR--MAPK network \texttt{BIOMD0000000019*} ($m=90, n=216, d=12$, excluding \texttt{x13, x86, x87}) whose magnitudes fall below $\mathrm{tol}=10^{-9}$ in the well-conditioned ($\mathrm{cond}(\Amat) = 306.71$) generic reactivity specialization $R_{\Q}$ generated by seed \texttt{20261206} ($R_{\rho j} = 0.5 + 4.5\,u_{\rho j}$ in two-step IEEE-754 float64). Converting every nonzero entry of $R$ to its exact rational value via \texttt{float.as\_integer\_ratio()}, pairing it with an exact-$\Q$ cycle basis $C_{\Q}$ and the shared integer conservation basis $D_{\mathrm{int}}$, verifying that all denominators and $\det\Amat_{\Q}$ are invertible modulo $p_2 = 10^9+9$ and $p_1 = 10^9+7$, and inverting $\Amat_{\Q}$ over $\F_{p_2}$ and $\F_{p_1}$ reproduces the canonical basis-independent residues listed below (\texttt{verify\_019\_exact\_witnesses.py}). Every residue is strictly nonzero—deterministically proving that $F_{E,\sigma\rho}(R_{\Q}) \neq 0$ in $\Q$ at this exact specialization and therefore $F_{E,\sigma\rho}(R) \not\equiv 0$ in $\Q(R)$. Moreover, for any reversible pair $(v_f, v_r)$ with $S(e_{v_f} + e_{v_r}) = 0$, uniqueness of $\Amat^{-1}$ yields $X_E[\cdot, v_f] + X_E[\cdot, v_r] = 0$ and hence $F_E[\cdot, v_f] + F_E[\cdot, v_r] = e_{v_f} + e_{v_r}$; on every off-pair response row $\sigma \notin \{v_f, v_r\}$ (in particular $\sigma = \texttt{v10\_f}$ across all $7$ pairs below), this specializes to exact antisymmetry $F_E[\texttt{v10\_f}, v_f] + F_E[\texttt{v10\_f}, v_r] \equiv 0 \pmod{p_1, p_2}$.
+
+\begin{table}[h!]
+\centering
+\caption{Exact rational specialization nonzero witnesses for all $14$ entries of $F_E$ on \texttt{BIOMD0000000019*} falling below $\mathrm{tol}=10^{-9}$ (seed \texttt{20261206}, $\mathrm{cond}(\Amat)=306.71$; observed float64 ceiling on exact CCF zeros is $8.58\times 10^{-16}$ on ARM64 and $1.65\times 10^{-15}$ on x86\_64 Linux). All $14$ rows of exact modular residues ($\bmod\,(10^9+9)$ and $\bmod\,(10^9+7)$) are reproduced identically across ARM64 and x86\_64 by \texttt{verify\_019\_exact\_witnesses.py}; last printed digits of the float64 column can vary at machine-epsilon scale across BLAS implementations.}
+\label{tab:witnesses}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Response ($\sigma$)} & \textbf{Perturbed ($\rho$)} & \textbf{Float64 $F_{E,\sigma\rho}$} & \textbf{$F_E(R_{\Q}) \bmod (10^9+9)$} & \textbf{$F_E(R_{\Q}) \bmod (10^9+7)$} \\
+\midrule
+\texttt{v10\_f} & \texttt{v52\_f} & $-2.24733\times 10^{-10}$ & $365{,}597{,}723$ & $980{,}793{,}048$ \\
+\texttt{v10\_f} & \texttt{v52\_r} & $+2.24733\times 10^{-10}$ & $634{,}402{,}286$ & $19{,}206{,}959$ \\
+\texttt{v10\_f} & \texttt{v54\_f} & $+3.25302\times 10^{-10}$ & $24{,}207{,}483$ & $990{,}811{,}436$ \\
+\texttt{v10\_f} & \texttt{v54\_r} & $-3.25302\times 10^{-10}$ & $975{,}792{,}526$ & $9{,}188{,}571$ \\
+\texttt{v10\_f} & \texttt{v56\_f} & $-1.53185\times 10^{-10}$ & $820{,}113{,}827$ & $502{,}344{,}415$ \\
+\texttt{v10\_f} & \texttt{v56\_r} & $+1.53185\times 10^{-10}$ & $179{,}886{,}182$ & $497{,}655{,}592$ \\
+\texttt{v10\_f} & \texttt{v58\_f} & $-3.58740\times 10^{-10}$ & $568{,}560{,}907$ & $341{,}623{,}585$ \\
+\texttt{v10\_f} & \texttt{v58\_r} & $+3.58741\times 10^{-10}$ & $431{,}439{,}102$ & $658{,}376{,}422$ \\
+\texttt{v10\_f} & \texttt{v88\_f} & $-7.97268\times 10^{-10}$ & $206{,}591{,}206$ & $935{,}215{,}682$ \\
+\texttt{v10\_f} & \texttt{v88\_r} & $+7.97268\times 10^{-10}$ & $793{,}408{,}803$ & $64{,}784{,}325$ \\
+\texttt{v10\_f} & \texttt{v94\_f} & $+3.89208\times 10^{-11}$ & $945{,}578{,}809$ & $242{,}608{,}037$ \\
+\texttt{v10\_f} & \texttt{v94\_r} & $-3.89208\times 10^{-11}$ & $54{,}421{,}200$ & $757{,}391{,}970$ \\
+\texttt{v10\_f} & \texttt{v98\_f} & $-3.01404\times 10^{-10}$ & $293{,}725{,}684$ & $560{,}287{,}759$ \\
+\texttt{v10\_f} & \texttt{v98\_r} & $+3.01404\times 10^{-10}$ & $706{,}274{,}325$ & $439{,}712{,}248$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\small
+\bibliographystyle{amsplain}
+\bibliography{references}
+}
+
+\end{document}
