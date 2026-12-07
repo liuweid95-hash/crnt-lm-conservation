@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crnt-lm-conservation"
-version = "2.1.0"
+version = "2.1.1"
 description = "Universal Column-LM Lifting and Combinatorial Canonical Form (CCF) for Conserved Chemical Reaction Networks"
 readme = "README.md"
 license = {text = "MIT"}

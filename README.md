@@ -1,11 +1,13 @@
 # Column-LM Lifting for Conserved Chemical Reaction Networks
 
-**Companion Software, CLI Tool, Reproducibility Suite, and Manuscript Source (v2.1.0)**
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24925360.svg)](https://doi.org/10.5281/zenodo.24925360)
+
+**Companion Software, CLI Tool, Reproducibility Suite, and Manuscript Source (v2.1.1)**
 
 This repository accompanies the manuscript:
 
 > **Weida Liu**, *"Column-LM Lifting for Conserved Chemical Reaction Networks: Buffering Lattices, Structural Sensitivity, and Flux Adaptation"* (`paper/main.pdf`, `paper/main.tex`).
-> Correspondence: `liuweid95@gmail.com`
+> Correspondence: `liuweid95@gmail.com` · Zenodo Concept DOI: [`10.5281/zenodo.24925360`](https://doi.org/10.5281/zenodo.24925360)
 
 It provides:
 1. A standalone **command-line SBML analyzer** (`lm_ccf_cli.py`) implementing Algorithm 1 (universal column-LM lifting $\mathbf{L}_{\mathrm{univ}}(N)$ and Combinatorial Canonical Form) for SBML L2/L3 chemical reaction networks with linear conservation laws ($d = m - \operatorname{rank} S \ge 0$), offering:
